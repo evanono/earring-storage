@@ -53,7 +53,63 @@ These are Bambu Studio estimates with standard settings. For a stronger post, se
 
 The cap is also the top of the finished stand. It moves up as layers are added.
 
+## Changing it with an AI agent
+
+You don't need to know Python or CAD. An AI agent that can edit files and run commands on your computer can set everything up, then change the model as you describe what you want. These steps use the Claude Desktop app, but similar agents work too.
+
+1. On this project's GitHub page, click **Code > Download ZIP** and unzip it.
+2. Install [Claude Desktop](https://claude.com/download) and open its **Code** tab, which needs a paid Claude plan. The normal chat tab can't run the model.
+3. Choose **Local**, then open the unzipped folder.
+4. Paste this:
+
+> Read README.md, especially "Notes for AI agents". I'm not technical. Please set up what this project needs, explaining each step in plain words and asking before you install anything. Then check that the model builds, show me the preview picture, and ask me what I'd like to change.
+
+After that, just say what you want. For example:
+
+- "Make the drawers 10 mm deeper."
+- "Label the drawers A, B, C and D instead of numbers."
+- "Take the splitter out of the drawers, so each one is a single big compartment."
+- "Add a ring symbol I can put on a drawer, like the necklace one."
+- "I printed the test pieces and the drawer is too hard to pull open. What should we change?"
+- "My printer bed is 180 mm wide. What would need to change to fit?"
+
+It helps to say which printer and filament you have, and to send photos of anything that doesn't fit.
+
+### Notes for AI agents
+
+**Setup**
+
+- The only tool to install is [uv](https://docs.astral.sh/uv/getting-started/installation/). Use the official instructions for the user's system, and ask first. If `uv` isn't found afterwards, open a new terminal or use its full path.
+- Don't install Python or the libraries by hand. The first `uv run python model.py` does it, in a `.venv` folder here. That needs internet, takes about 1 GB of disk space and can take several minutes.
+- Setup has only been tested on a Mac so far.
+
+**For each change**
+
+1. Say in plain words what you'll change and which parts will need printing again. Ask if the request is unclear.
+2. Copy `model.py` and `print/` somewhere safe first. A ZIP download has no git history to go back to.
+3. Edit `model.py`, never the STL files. Prefer the settings at the top; the table under "Changing the design" says what they do.
+4. Run `uv run python model.py`, then every `check.py` mode, and look at the new `preview.png` yourself.
+5. Show the user the picture. List the STL files that differ from your copy, because those are the ones to print again. Changing `LABELS` leaves the old drawer files behind, so point those out.
+
+**What good results look like**
+
+- `fit`: every number is 0.
+- `slide`: 0 for "shut" and "sliding", and above 0 only around the click and the stop.
+- `thread`: 0 for "screwed down" and "unscrewing", and above 0 where it says "should clash".
+- `mesh`: every file is watertight. The steep overhangs it lists for the current design print without supports; look into any new ones.
+
+**Take care with**
+
+- **Overall size:** `R` and `FOOT_R` can't be changed alone. The rail (`PRONG_X0`, `TIP_X`) and the glide ring (`GLIDE_R0`, `GLIDE_R1`) have their own positions. Ask for the printer's bed size; the foot needs 210 mm.
+- **Fits:** the gaps, rail and thread were tuned with real PETG prints. After changing one, have the user print the `TEST_` pieces before the large parts.
+- **Honesty:** the checks only cover the shapes. Don't tell the user something will fit or hold until they've printed it.
+- **License:** see "Credit and license" before helping to share or sell a version.
+
 ## Changing the design
+
+The model is written in Python with **[build123d](https://github.com/build123d/build123d)**, a CAD library built on the Open Cascade geometry kernel. Every part in `model.py` is made by combining and cutting exact solid shapes using dimensions set in the code, so you change a number and rebuild instead of redrawing. build123d also exports the STL files for printing and the STEP file for other CAD software.
+
+`check.py` uses two more libraries: [trimesh](https://trimesh.org) checks the STL files, and [PyVista](https://docs.pyvista.org) draws the preview picture.
 
 Settings are at the top of `model.py`. It needs [uv](https://docs.astral.sh/uv/).
 
