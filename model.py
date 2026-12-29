@@ -1,0 +1,262 @@
+"""Rotating jewellery stand, layer 1: a foot, and a turning housing with four quarter-circle drawers.
+Z up, z = 0 on the table. The drawer that points along +X is the one that is modelled.
+
+Remix of "Rotating stand for earrings, rings and small necklaces" by Habitaritus (MakerWorld 170768, BY-NC-SA).
+
+The housing turns on a smooth collar on the post. What comes next screws down onto the END of that
+collar, so the screw joint is tight while the housing underneath stays free.
+"""
+from math import cos, pi, radians, sin, sqrt
+import sys
+from pathlib import Path
+from build123d import *
+
+HERE = Path(__file__).parent
+OUT = HERE / "print"
+
+# ---- Column: shared by every layer ----
+POST_R = 12.0           # collar the layers turn on
+BORE_GAP = 0.3          # round the collar
+SPIN_GAP = 0.5          # above a hub, so the column never clamps it
+FLANGE_R, FLANGE_T = 20.0, 4.0
+THREAD_R, THREAD_DEEP, PITCH = 9.2, 1.5, 4.0    # 45 degree flanks, prints without support
+THREAD_L = 16.0
+THREAD_GAP = 0.3        # added to the radius of the female thread
+
+# ---- Foot ----
+FOOT_R, FOOT_T = 105.0, 4.0
+GLIDE_R0, GLIDE_R1, GLIDE_H = 85.0, 91.0, 0.8   # ring the housing glides on
+
+# ---- Housing ----
+R = 100.0
+FLOOR = 2.4
+DIV = 3.0               # walls between the drawers
+HUB_R, HUB_TOP_R = 20.0, 17.0
+LID_T, LID_IN = 3.0, 1.2        # LID_IN: how far the walls go into the lid
+RIM_W, RIM_H = 2.4, 2.0
+
+# ---- Drawers ----
+DRAWER_H = 28.8
+TOP_GAP, SIDE_GAP = 0.8, 0.5
+BACK_X = HUB_R + 0.6
+FRONT_R = R - 0.5
+D_FLOOR, D_WALL, D_FRONT = 4.0, 1.8, 2.4
+NOTCH_W, NOTCH_H = 30.0, 14.0   # finger notch in the front
+SPLIT_T = 1.8                   # wall down the middle of each drawer; 0 for none
+LABELS = ["0", "1", "2", "3", "necklace"]   # one engraved drawer for each: text, or a name from SYMBOLS
+LABEL_SIZE, LABEL_DEEP, LABEL_Z = 12.0, 0.8, 7.6     # under the finger notch
+SYMBOL_ANGLE = 24.0             # symbols sit this far round the front from the notch
+DIP_L, DIP_Z = 17.0, 8.8        # it dips behind the notch: length, and height left, so a finger fits
+
+# ---- Rail: guides the drawer, clicks it shut and stops it. All widths are half widths ----
+RAIL_H, RAIL_W = 2.6, 4.7       # TOP_GAP lower when the drawer lifts against the lid, and 1.8 is enough to hold it
+GROOVE_H = 3.0
+PRONG_X0, TIP_X = 56.0, 80.0    # the springy end of the rail
+PRONG_T = 2.25
+BUMP_W = 5.5
+GROOVE_W = 5.8          # where the bumps run
+MOUTH_W, MOUTH_L = 4.95, 4.5    # narrow back end: the bumps stop here
+CLICK_W = 5.2           # narrow spot the bumps pass just before the drawer is shut
+
+# ---- Heights in the housing (z = 0 under its floor) and in the stand ----
+LID_Z = FLOOR + DRAWER_H + TOP_GAP
+HUB_H = LID_Z + LID_T + 0.4
+HOUSE_Z = FOOT_T + GLIDE_H
+SEAT_Z = HOUSE_Z + HUB_H + SPIN_GAP     # the next part of the column sits here
+TRAVEL = (TIP_X - 2.9) - (BACK_X + MOUTH_L)
+
+
+def cyl(r, z0, z1):
+    return Pos(0, 0, (z0 + z1) / 2) * Cylinder(r, z1 - z0)
+
+def box(x0, x1, y0, y1, z0, z1):
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+
+def slab(pts, z0, z1):
+    return extrude(Plane.XY.offset(z0) * make_face(Polyline(*pts, close=True)), z1 - z0)
+
+def mirrored(pts):
+    """Outline from its +Y half, given from back to front."""
+    return pts + [(x, -y) for x, y in reversed(pts)]
+
+def lathe(pts_rz):
+    return revolve(Plane.XZ * make_face(Polyline(*pts_rz, close=True)), Axis.Z)
+
+
+def thread(length, gap=0.0):
+    """Right-hand thread from z = 0 up: one turned cross-section, so there is no seam to go wrong."""
+    r1, r0 = THREAD_R + gap, THREAD_R - THREAD_DEEP + gap
+    flank = 360 * THREAD_DEEP / PITCH
+    flat = 180 - flank
+    at = lambda r, a: (r * cos(radians(a)), r * sin(radians(a)))
+    a = [0, flat, flat + flank, 2 * flat + flank]
+    slope = lambda s, ra, rb: Spline(*[at(ra + (rb - ra) * i / 12, s + flank * i / 12) for i in range(13)])
+    w = [ThreePointArc(at(r1, a[0]), at(r1, flat / 2), at(r1, a[1])), slope(a[1], r1, r0),
+         ThreePointArc(at(r0, a[2]), at(r0, a[2] + flat / 2), at(r0, a[3])), slope(a[3], r0, r1)]
+    f = make_face(w)
+    return Solid.extrude_linear_with_rotation(f.face(), (0, 0, 0), (0, 0, length), 360 * length / PITCH)
+
+def male():
+    r = THREAD_R
+    return thread(THREAD_L) & lathe([(0, 0), (r + 1, 0), (r + 1, THREAD_L - 2.4), (r - 1.4, THREAD_L), (0, THREAD_L)])
+
+def female():
+    """Cutter for the hole, from its mouth at z = 0 up."""
+    r, l = THREAD_R + THREAD_GAP, THREAD_L + 1.5
+    c = thread(l, THREAD_GAP)
+    c += lathe([(0, -1), (r + 1.2, -1), (r + 0.2, 0), (r + 0.2, 0.8), (r - 1.3, 2.3), (0, 2.3)])
+    return c + lathe([(0, l - 0.5), (r - 1.6, l - 0.5), (r - 1.6, l), (2, l + r - 3.6), (0, l + r - 3.6)])
+
+
+def make_foot():
+    f = cyl(FOOT_R, 0, FOOT_T) - cyl(78, -1, 9)
+    for i in range(3):
+        f += Rot(0, 0, 60 * i) * box(-80, 80, -7, 7, 0, FOOT_T)
+    f += cyl(27, 0, FOOT_T)
+    f = f & lathe([(0, 0), (FOOT_R - .5, 0), (FOOT_R, .5), (FOOT_R, FOOT_T - 1), (FOOT_R - 1, FOOT_T), (0, FOOT_T)])
+    f += cyl(GLIDE_R1, FOOT_T - 1, HOUSE_Z) - cyl(GLIDE_R0, 0, 9)
+    p = POST_R
+    f += lathe([(0, 0), (p, 0), (p + 2, FOOT_T), (p, FOOT_T + 2), (p, SEAT_Z - .5), (p - .5, SEAT_Z), (0, SEAT_Z)])
+    return f + Pos(0, 0, SEAT_Z) * male()
+
+
+def make_rail():
+    """The rail along +X, and the cut that frees its springy end from the floor."""
+    w, t, x0, x1 = RAIL_W, TIP_X, PRONG_X0, TIP_X
+    b = BUMP_W - w
+    rail = slab(mirrored([(HUB_R - 2, w), (t - 3.4 - b / 1.73, w), (t - 3.4, w + b), (t - 2.4, w + b), (t, w - .8)]), 0, FLOOR + RAIL_H)
+    gap = box(x0, x1 + 1, -(w - PRONG_T), w - PRONG_T, -1, 9)
+    gap += Pos(x0, 0, 0) * cyl(w - PRONG_T, -1, 9)
+    cut = box(x0, x1 + 1.6, -w - 2.2, w + 2.2, -1, FLOOR)
+    return rail, gap, cut
+
+def make_housing():
+    h = cyl(R, 0, FLOOR)
+    rail, gap, cut = make_rail()
+    for i in range(4):
+        q = Rot(0, 0, 90 * i)
+        h = h - q * cut + q * (rail - gap)
+        h -= q * (gap & box(-9, 99, -9, 9, -1, 9))
+    for i in range(4):
+        d = box(0, 97, -DIV / 2, DIV / 2, 0, LID_Z + LID_IN) + box(0, R + 1, -DIV / 2, DIV / 2, 0, LID_Z)
+        h += Rot(0, 0, 45 + 90 * i) * d
+    h &= cyl(R, 0, LID_Z) + cyl(97, 0, LID_Z + LID_IN)
+    h += cyl(HUB_R, 0, LID_Z) + cyl(HUB_TOP_R, 0, HUB_H)
+    r = POST_R + BORE_GAP
+    return h - lathe([(0, -1), (r + 3.2, -1), (r + 3.2, 0), (r, 3.2), (r, HUB_H - .6), (r + .6, HUB_H), (r + .6, HUB_H + 1), (0, HUB_H + 1)])
+
+def make_lid():
+    """z = 0 at its underside."""
+    l = cyl(R, 0, LID_T + RIM_H) - cyl(R - RIM_W, LID_T, 99)
+    l = l & lathe([(0, 0), (R - .5, 0), (R, .5), (R, LID_T + RIM_H - .8), (R - .8, LID_T + RIM_H), (0, LID_T + RIM_H)])
+    l -= cyl(HUB_TOP_R + .25, -1, 99)
+    for i in range(4):
+        l -= Rot(0, 0, 45 + 90 * i) * box(0, 97.4, -DIV / 2 - .2, DIV / 2 + .2, -1, LID_IN)
+    return l
+
+
+def quarter(inset, back, r, h0, h1, corner):
+    """Quarter-circle slab with its sides `inset` from the 45 degree lines."""
+    k = inset * sqrt(2)
+    s = slab(mirrored([(back, back - k), (200, 200 - k)]), h0, h1) & cyl(r, h0 - 1, h1 + 1)
+    return fillet(s.edges().filter_by(Axis.Z), corner)
+
+def make_drawer(split=SPLIT_T):
+    """Shut position, z = 0 under it."""
+    side = DIV / 2 + SIDE_GAP
+    d = quarter(side, BACK_X, FRONT_R, 0, DRAWER_H, 2.5)
+    hole = quarter(side + D_WALL, BACK_X + D_WALL, FRONT_R - D_FRONT, D_FLOOR, DRAWER_H + 5, 4.0)
+    if split:
+        half = hole & box(0, 200, split / 2, 200, 0, 99)
+        half = fillet(half.edges().filter_by(Axis.Z).filter_by(lambda e: abs(e.center().Y - split / 2) < .01), 4.0)
+        half = fillet(half.edges().group_by(Axis.Z)[0], 3.0)    # rounded, so small things can be scooped out
+        d -= half + mirror(half, Plane.XZ)
+        xf, top = FRONT_R, DRAWER_H + 1
+        dip = Plane.XZ * make_face(Polyline((xf, DIP_Z), (xf - D_FRONT - DIP_L, DIP_Z), (xf - D_FRONT - DIP_L - 8, top), (xf, top), close=True))
+        dip = extrude(dip, split / 2 + 4.2, both=True)
+        d -= fillet(dip.edges().filter_by(Axis.Y).group_by(Axis.X)[1], 6.0) & hole
+    else:
+        d -= fillet(hole.edges().group_by(Axis.Z)[0], 3.0)
+    w, h = NOTCH_W / 2, NOTCH_H
+    n = Plane.YZ.offset(FRONT_R - 7) * make_face(Polyline((-w - 3, DRAWER_H + 1), (-w, DRAWER_H - 3), (-w, DRAWER_H - h),
+                                                 (w, DRAWER_H - h), (w, DRAWER_H - 3), (w + 3, DRAWER_H + 1), close=True))
+    n = extrude(n, 40)
+    d -= fillet(n.edges().filter_by(Axis.X).group_by(Axis.Z)[0], 9.0)
+    m, g, c, x, t = MOUTH_W, GROOVE_W, CLICK_W, BACK_X, TIP_X - 2.9
+    groove = [(x - 1, m + .8), (x + .8, m), (x + MOUTH_L - 1, m), (x + MOUTH_L - 1 + (g - m) / 1.73, g),
+              (t - 5.0, g), (t - 3.2, c), (t - 2.6, c), (t - 1.2, g), (t + 5, g)]
+    return d - slab(mirrored(groove), -1, GROOVE_H)
+
+
+def necklace():
+    """A beaded chain with a drop pendant, about 21 x 21 mm. Every line is at least 1.2 wide, so it prints clearly."""
+    chain = Spline(*[(9.3 * cos(pi * (1 + i / 12)), 9.2 + 13.2 * sin(pi * (1 + i / 12))) for i in range(13)])
+    s = trace(chain, line_width=1.2)
+    s += [Pos(chain @ (i / 12)) * Circle(1.35) for i in range(13) if i != 6]
+    y, r = -7.7, 2.7        # the drop: a circle, and a tip that touches the chain
+    return s + Pos(0, y) * Circle(r) + make_face(Polyline((0, -3.6), (-r * .87, y + r * .5), (r * .87, y + r * .5), close=True))
+
+SYMBOLS = {"necklace": necklace}
+
+def engrave(drawer, label):
+    """The label on the front, the same depth all the way round the curve. Symbols go left of the finger notch."""
+    symbol = label in SYMBOLS
+    t = SYMBOLS[label]() if symbol else Text(label, font_size=LABEL_SIZE, font_style=FontStyle.BOLD, align=(Align.CENTER, Align.CENTER))
+    t = extrude(Plane((FRONT_R + 1, 0, DRAWER_H / 2 if symbol else LABEL_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * t, -6)
+    t = Rot(0, 0, -SYMBOL_ANGLE if symbol else 0) * t
+    return drawer - (t - cyl(FRONT_R - LABEL_DEEP, -1, 40))
+
+
+def make_cap():
+    """Screws onto the post and holds the layer down; later it becomes the top of the stand."""
+    r, t, h = FLANGE_R, FLANGE_T, 28.0
+    c = lathe([(0, 0), (r - .6, 0), (r, .6), (r, t - 1), (r - 1, t), (POST_R + 3, t), (POST_R, t + 3), (POST_R, h - 4), (POST_R - 4, h), (0, h)])
+    for i in range(10):
+        c -= Rot(0, 0, 36 * i) * Pos(POST_R + 1.4, 0, 0) * cyl(2.4, t + 3, h + 1)
+    return c - female()
+
+
+def make_tests():
+    """Small pieces that check every fit: collar, thread, rail, click and stop."""
+    h, w = 8.0, 14.5        # a low drawer in a narrow housing, with a roof where the lid would be
+    top = FLOOR + h + TOP_GAP + 1.6
+    house = make_housing() & (box(-21, R, -w, w, -1, FLOOR + RAIL_H) + cyl(HUB_R, -1, top))
+    for x0, x1 in ((26, 38), (62, 97)):         # open in between, to watch the springy end
+        house += box(x0, x1, -w, w, 0.5, top) - box(x0 - 1, x1 + 1, -w + 2.5, w - 2.5, 0, top - 1.6)
+    draw = make_drawer(0) & box(0, R, -11, 11, -1, h)
+    draw += box(BACK_X + 1, FRONT_R - 1, -11, 11, GROOVE_H + .5, h) + box(FRONT_R - 2, FRONT_R + 14, -8, 8, 0, h)
+    post = make_foot() & cyl(POST_R, SEAT_Z - 14, SEAT_Z + 50)
+    return {"TEST_rail": house, "TEST_slider": draw, "TEST_post": post}
+
+
+def drop(p):
+    b = p.bounding_box()
+    return Pos(-b.min.X, -b.min.Y, -b.min.Z) * p
+
+def placed(open_by=(0, 0, 0, 0)):
+    """The whole layer; open_by moves each drawer out."""
+    p = {"foot": make_foot(), "housing": Pos(0, 0, HOUSE_Z) * make_housing(), "lid": Pos(0, 0, HOUSE_Z + LID_Z) * make_lid(),
+         "cap": Pos(0, 0, SEAT_Z) * make_cap()}
+    d = make_drawer()
+    for i, s in enumerate(open_by):
+        p[f"drawer{i + 1}"] = Rot(0, 0, 90 * i) * Pos(s, 0, HOUSE_Z + FLOOR) * (engrave(d, LABELS[i]) if i < len(LABELS) else d)
+    return p
+
+if __name__ == "__main__":
+    OUT.mkdir(exist_ok=True)
+    only = sys.argv[1:]             # e.g. drawer_0; nothing = build everything
+    parts = {}
+    if not only or any(k.startswith("drawer") for k in only):
+        parts["drawer"] = make_drawer()
+        parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
+    if not only or not all(k.startswith("drawer") for k in only):
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests()}
+    for k, v in parts.items():
+        if only and k not in only: continue
+        v = drop(v)
+        fine = k in ("foot", "cap", "TEST_post")        # a coarser mesh leaves little steps on the threads
+        export_stl(v, str(OUT / f"{k}.stl"), tolerance=0.002 if fine else 0.02, angular_tolerance=0.1 if fine else 0.15)
+        s = v.bounding_box().size
+        print(f"{k:12s} {s.X:6.1f} x {s.Y:6.1f} x {s.Z:5.1f}  {v.volume / 1000:6.1f} cm3  solids {len(v.solids())}")
+    print(f"housing turns between z {HOUSE_Z} and {SEAT_Z}; drawers open {TRAVEL:.0f} mm")
+    if not only: export_step(Compound(children=[Compound(label=k, children=[v]) for k, v in placed().items()]), str(HERE / "assembly.step"))

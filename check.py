@@ -1,0 +1,75 @@
+"""Checks: fit | slide | thread | mesh | render FILE"""
+import sys
+from math import degrees
+from model import *
+
+def vol(a, b):
+    r = a & b
+    if r is None: return 0.0
+    try: return sum(s.volume for s in r.solids())
+    except AttributeError: return sum(s.volume for x in r for s in x.solids())
+
+mode = sys.argv[1]
+if mode == "fit":           # everything in place; every pair should be 0
+    p = placed()
+    names = list(p)
+    for i, a in enumerate(names):
+        print(a, {b: round(vol(p[a], p[b]), 2) for b in names[i + 1:]}, flush=True)
+    q = placed((TRAVEL - 1,) * 4)
+    d = make_drawer()
+    print("room behind the notch for a finger, clash:", round(vol(d, box(FRONT_R - D_FRONT - 15, FRONT_R - D_FRONT - 1, -8, 8, DIP_Z + 6, 40)), 2))
+    print("all four drawers open:", {k: round(sum(vol(q[k], q[o]) for o in q if o != k), 2) for k in names if k.startswith("drawer")})
+elif mode == "slide":       # overlap with the rail, in mm3: only the click and the stop should touch
+    near = box(0, 170, -12, 12, -1, FLOOR + 3)
+    h, d = make_housing() & near, Pos(0, 0, FLOOR) * make_drawer() & near
+    at = lambda s, up=0.05: round(vol(h, Pos(s, 0, up) * d), 2)
+    print("pushed in 0.4:", at(-.4), "| shut:", at(0), "| click:", {s: at(s) for s in (1, 2, 3, 4, 5, 6)})
+    print("sliding:", {s: at(s) for s in (10, 20, 30, 40, 48)})
+    print("stop:", {s: at(s) for s in (50, 51, 52, 53, 54, 55, 56, 58)}, "| stop with the back lifted:", {s: at(s, TOP_GAP) for s in (53, 54, 55)})
+    tilt = lambda s: round(vol(h, Pos(R, 0, 0) * Rot(0, degrees(TOP_GAP / (R - BACK_X - s)), 0) * Pos(s - R, 0, .02) * d), 2)
+    print("click with the drawer lifted to the lid:", {s: at(s, TOP_GAP) for s in (2, 3, 4)}, "| stop with the front drooping:", {s: tilt(s) for s in (50, 53, 54, 55)})
+    t = make_tests()
+    print("test piece, clash:", {s: round(vol(t["TEST_rail"], Pos(s, 0, FLOOR + .05) * t["TEST_slider"]), 2) for s in (0, 3, 20, 45, 54, 75)}, "lifted:", round(vol(t["TEST_rail"], Pos(0, 0, FLOOR + TOP_GAP - .02) * t["TEST_slider"]), 2), "too far:", round(vol(t["TEST_rail"], Pos(0, 0, FLOOR + TOP_GAP + .2) * t["TEST_slider"]), 2))
+    print("way in, further out:", {s: at(s) for s in (60, 65, 70)})
+    E_, L, b = 2000.0, TIP_X - 3 - PRONG_X0, FLOOR + RAIL_H       # PETG, bent sideways
+    for k, w in {"click": BUMP_W - CLICK_W, "stop": BUMP_W - MOUTH_W}.items():
+        print(f"{k}: each prong bends {w:.2f} mm, {E_ * b * PRONG_T**3 * w / 4 / L**3:.1f} N, strain {150 * PRONG_T * w / L**2:.2f} %")
+    out = TRAVEL
+    inside = R - (BACK_X + out)
+    print(f"open {out:.0f} mm: {inside:.0f} mm still inside, front drops about {TOP_GAP / inside * (FRONT_R - BACK_X - inside):.1f} mm")
+elif mode == "thread":
+    near = cyl(21, SEAT_Z - 3, SEAT_Z + 60)
+    f, c = make_foot() & near, Pos(0, 0, SEAT_Z) * make_cap()
+    print("screwed down:", round(vol(f, c), 3), "| lifted without turning (should clash):", {u: round(vol(f, Pos(0, 0, u) * c), 1) for u in (.2, .5, 1, 1.7)})
+    print("unscrewing, clash:", {a: round(vol(f, Pos(0, 0, PITCH * a / 360) * Rot(0, 0, a) * c), 3) for a in (90, 360, 900)})
+    print("wrong-hand turn (should clash):", round(vol(f, Pos(0, 0, .9) * Rot(0, 0, -80) * c), 1))
+elif mode == "mesh":
+    import trimesh
+    for f in sorted(OUT.glob("*.stl")):
+        m = trimesh.load(f); n, a = m.face_normals, m.area_faces
+        z = m.triangles_center[:, 2]
+        over = (n[:, 2] < -0.75) & (z > 0.15)
+        print(f"{f.stem:12s} watertight {m.is_watertight} bed contact {a[(n[:,2]<-.99)&(z<.05)].sum():6.0f} mm2  steep overhang {a[over].sum():5.0f} mm2 at z {sorted(set(z[over].round(1).tolist()))[:10]}")
+elif mode == "render":
+    import pyvista as pv
+    def mesh(p):
+        v, t = p.tessellate(0.05, 0.2)
+        return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
+    col = {"foot": "#33507a", "housing": "#5b8fc4", "lid": "#5b8fc4", "cap": "#33507a"}
+    opened = {k: mesh(v) for k, v in placed((52, 25, 0, 0)).items()}
+    shut = {k: mesh(v) for k, v in placed().items()}
+    pl = pv.Plotter(off_screen=True, shape=(2, 2), window_size=(2000, 1500), border=False)
+    def view(r, c, parts, cam, focus, zoom, clip=None, hide=()):
+        pl.subplot(r, c); pl.set_background("white")
+        for k, m in parts.items():
+            if k in hide: continue
+            if clip: m = m.clip(normal=clip, origin=(0, 0.01, 0))
+            if not m.n_points: continue
+            pl.add_mesh(m, color=col.get(k, "#e8c468")); pl.add_mesh(m.extract_feature_edges(35), color="#10243a", line_width=1.2)
+        pl.camera_position = [tuple(700 * a + b for a, b in zip(cam, focus)), focus, (0, 0, 1)]
+        pl.camera.zoom(zoom)
+    view(0, 0, shut, (.8, .35, .5), (0, 0, 25), 1.7)
+    view(0, 1, opened, (.8, .35, .55), (15, 5, 20), 1.5)
+    view(1, 0, opened, (.6, .25, 1), (10, 0, 15), 1.5, hide=("lid", "cap"))
+    view(1, 1, opened, (0, -1, .0), (45, 0, 30), 2.4, clip="-y")
+    pl.screenshot(sys.argv[2])

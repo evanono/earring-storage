@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.DS_Store
+
+# Downloaded MakerWorld files: linked from the README, not ours to re-upload
+original/
+
+# Old test plates; the parts are in print/ as separate files
+print/TEST_all.*
+print/TEST_drawer.*
