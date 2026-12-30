@@ -79,11 +79,12 @@ RING_R = (68.0,)        # rings, 4 compartments: one curved wall
 # ---- Fixed tray: instead of the shelf and upper drawer. It stays put under a cover that lifts off its quarter ----
 TRAY_FLOOR, TRAY_WALL = 1.6, 2.0
 SCOOP = 3.0             # rounding at the bottom of the cells, so chains can be swept out
-COVER_T, COVER_RIM = 2.4, 3.0   # covers: plate, and the rim on top of it at the front
-COVER_GAP, COVER_PLAY = 0.4, 0.4        # from the middle of a wall to the cover's side; and play beside the walls, so it drops in
+COVER_T, COVER_RIM = 2.4, 3.0   # covers: top of the plate above the housing's walls, and the rim on top of it at the front
+COVER_SIT = 0.2         # the lift-off cover rests this much lower, all round on the tray, so it can't rock; its plate is thicker by this
+COVER_GAP, COVER_PLAY = 0.4, 0.3        # from the middle of a wall to the cover's side; and play beside the walls, so it drops in
 COVER_LEAD = 0.8        # slope under the edges that guides it into place
 COVER_IN = HUB_R + 0.5  # inside edge of the cover's full thickness: clear of the cap, so the cap can stay on
-LIP_T = 1.2             # thin lip from there in under the cap: it closes the gap at the hub
+LIP_R, LIP_T = 19.5, 1.8        # small lip from there in under the cap: it closes the gap at the hub
 TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the cover by
 
 # ---- Heights in the housing (z = 0 under its floor) and in the stand ----
@@ -327,17 +328,19 @@ def lead_in(x0, x1, w, h):
     return s + extrude(Plane.XZ.offset(-w) * make_face(Polyline((x1 - 1, -.01), (x1 + c, -.01), (x1, c), (x1 - 1, c), close=True)), 2 * w)
 
 def make_cover():
-    """Lifts off one quarter. z = 0 at its underside, level with the top of the housing's walls."""
-    c = lid_body(COVER_T, COVER_RIM) & cover_wedge()
+    """Lifts off one quarter. z = 0 at its underside, which rests on the tray and touches nothing else."""
+    top, a = COVER_T + COVER_SIT, COVER_IN + .2
+    c = lid_body(top, COVER_RIM) & cover_wedge()
     c -= cyl(COVER_IN, LIP_T, 99)
-    i = HUB_TOP_R + .6
-    c -= lathe([(0, -1), (i + .6, -1), (i + .6, 0), (i, .6), (i, 99), (0, 99)])
-    c += box(R - 4, R + TAB_L, -TAB_W / 2, TAB_W / 2, 0, COVER_T) - cyl(R - 2, -1, 99)
+    c -= lathe([(0, -1), (a, -1), (a, 0), (LIP_R, a - LIP_R), (LIP_R, 99), (0, 99)])     # the lip slopes, so it prints without support
+    c += box(R - 4, R + TAB_L, -TAB_W / 2, TAB_W / 2, 0, top) - cyl(R - 2, -1, 99)
     c = fillet(c.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 4.0)
     for q in (-45, 45):         # room for the walls, and for the tongues on the tray
-        c -= Rot(0, 0, q) * lead_in(0, 97.8, DIV / 2 + COVER_PLAY, LID_IN + .4)
+        w = DIV / 2 + COVER_PLAY
+        c -= Rot(0, 0, q) * lead_in(0, 97.8, w, LID_IN + COVER_SIT + .4)
+        c -= Rot(0, 0, q) * box(97, R + 1, -w, w, -1, COVER_SIT + .4)
     for p, q in TONGUES:
-        c -= sides(0, DIV / 2 + FRAME_GAP + TRAY_WALL + .4, p - .6, q + .6, -1, 1.8)
+        c -= sides(0, DIV / 2 + FRAME_GAP + TRAY_WALL + .4, p - .6, q + .6, -1, 2.0)
     return c
 
 def make_tall_cover():
@@ -351,7 +354,7 @@ def make_fixed():
     """The fixed-tray version, each part in its place above the housing's floor."""
     d = make_double()
     return {"double_frame": d["double_frame"], "double_low": d["double_low"],
-            "double_tray": Pos(0, 0, SHELF_Z) * make_tray(), "double_cover": Pos(0, 0, LID_Z - FLOOR) * make_cover()}
+            "double_tray": Pos(0, 0, SHELF_Z) * make_tray(), "double_cover": Pos(0, 0, LID_Z - FLOOR - COVER_SIT) * make_cover()}
 
 
 def make_whole():

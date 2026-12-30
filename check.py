@@ -70,7 +70,7 @@ elif mode == "render_whole":
     def mesh(p):
         v, t = p.tessellate(0.05, 0.2)
         return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
-    col = {"double_tray": "#f2cf4a", "double_low": "#4f83e0", "drawer": "#d98f8f", "foot": "#c9c6bd", "cap": "#c9c6bd", "double_frame": "#dedbd2"}
+    col = {"double_tray": "#a9d4ec", "double_low": "#f2c1c8", "drawer": "#b99678", "foot": "#f1f0ec", "cap": "#f1f0ec", "double_frame": "#f1f0ec"}
     m = {k: mesh(v) for k, v in make_whole().items()}
     pl = pv.Plotter(off_screen=True, shape=(1, 2), window_size=(2400, 1100), border=False)
     def view(c, move, hide, cam, focus, zoom):
@@ -105,7 +105,7 @@ elif mode in ("render_double", "render_fixed"):
         return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
     fixed = mode == "render_fixed"
     d = make_fixed() if fixed else make_double()
-    col = {"housing": "#e4e4e0", "lid": "#e4e4e0", "double_frame": "#5b8fc4", "double_shelf": "#5b8fc4", "double_low": "#e8c468", "double_high": "#d98f8f", "double_tray": "#d98f8f", "double_cover": "#e4e4e0", "cap": "#33507a", "foot": "#33507a"}
+    col = {"housing": "#e4e4e0", "lid": "#e4e4e0", "double_frame": "#f1f0ec", "double_shelf": "#f1f0ec", "double_low": "#f2c1c8", "double_high": "#a9d4ec", "double_tray": "#a9d4ec", "double_cover": "#dfe8ec", "cap": "#f1f0ec", "foot": "#f1f0ec"}
     house, lid = mesh(make_housing()), mesh(Pos(0, 0, LID_Z) * make_lid())
     def parts(low, high, up=(0, 0, 0, 0)):
         m = {"double_frame": (0, up[0]), "double_shelf": (0, up[1]), "double_low": (low, up[2]), "double_high": (high, up[3])}

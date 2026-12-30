@@ -24,7 +24,7 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 
 ![Whole organiser](preview_whole.png)
 
-Three quarters with a necklace tray (yellow) over a ring drawer (blue), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 85 g together (estimated with PrusaSlicer, not Bambu Studio).
+Three quarters with a necklace tray (baby blue) over a ring drawer (pink), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 85 g together (estimated with PrusaSlicer, not Bambu Studio).
 
 The tall drawer is `drawer.stl` under `tall_cover.stl`, which is glued on and reaches in under the cap.
 
@@ -57,7 +57,7 @@ The same frame and lower drawer can carry a fixed necklace tray under a cover th
 - **Tray:** 12.4 mm deep inside, with the same eight cells and a flat floor with rounded edges.
 - **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
 - **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
-- **Fit:** the plate is 2.4 mm thick with a 3 mm rim at the front, so jewellery can lie on top. It has 0.4 mm of play beside the walls and sloped edges underneath. A thin lip goes in under the cap: put that edge in first, then lower the front.
+- **Fit:** the plate is 2.6 mm thick with a 3 mm rim at the front, so jewellery can lie on top. It rests on the tray all the way round, with 0.3 mm of play beside the walls and sloped edges underneath. A small lip goes in under the cap: put that edge in first, then lower the front.
 - **Opening it:** raise the cover 2 mm and pull it straight out towards you, so it needs almost no height. A layer above still has to leave room for a hand, about 4 cm.
 
 ## Weight in the foot
