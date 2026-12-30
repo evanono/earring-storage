@@ -15,7 +15,7 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 
 ## Layer 1
 
-- **Size:** 210 mm across the foot, 200 mm across the housing, 42 mm high to the lid's rim, 69 mm with the cap.
+- **Size:** 210 mm across the foot, 200 mm across the housing, 44 mm high to the lid's rim, 71 mm with the cap.
 - **Drawers:** 25 mm deep inside, with a splitter down the middle, so there are eight compartments. The splitter dips to 5 mm above the floor behind the finger notch. They click shut, stop after 52 mm and come right out with a firm pull.
 - **Turning:** the housing turns on a smooth 24 mm collar. The next part screws down onto the end of the collar, 0.5 mm above the housing, so tightening it can't clamp the housing.
 - **Lid:** the top is a shallow tray with a 2 mm rim.
@@ -59,6 +59,16 @@ The same frame and lower drawer can carry a fixed necklace tray under a cover th
 - **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
 - **Opening it:** raise the cover 2 mm and pull it straight out towards you, so it needs almost no height. A layer above still has to leave room for a hand, about 4 cm.
 
+## Weight in the foot
+
+Upper layers will make the stand tall, so the foot has six wells, 5 mm deep, for coins or steel washers. They are hidden under the housing.
+
+- **What fits:** two layers of three coins, up to 28 mm across and 2.4 mm thick, in each well. 36 coins of 7 g add about 250 g.
+- **How:** share them evenly, fix them with a dab of glue or tape, and keep everything below the top of the arms so the housing can turn.
+- **When:** any time. Take off the cap and lift the housing off. The stand works without weight too.
+
+With three upper layers and no jewellery, the estimated sideways push at the top that tips it goes from about 220 g to about 310 g.
+
 ## Grip pads
 
 Six stick-on pads, 25 mm round, go under the foot where each arm meets the outer ring. `foot.stl` has a shallow circle engraved round each place.
@@ -75,7 +85,7 @@ The test pieces are done. The cap printed with them is the real one, so keep it.
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |
 | `cap.stl` | 1 | 42 min | 7 g |
-| `foot.stl` | 1 | 2 h 31 min | 66 g |
+| `foot.stl` | 1 | about 4 h | about 120 g | With 5 walls; estimated with PrusaSlicer |
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `lid.stl` | 1 | 1 h 45 min | 73 g |
 | `drawer.stl` | 1 | 1 h 5 min | 38 g | The tall drawer |

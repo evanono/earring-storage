@@ -24,7 +24,9 @@ THREAD_L = 16.0
 THREAD_GAP = 0.3        # added to the radius of the female thread
 
 # ---- Foot ----
-FOOT_R, FOOT_T = 105.0, 4.0
+FOOT_R, FOOT_T = 105.0, 6.4
+WELL_BASE = 1.4         # floor under the six wells that hold coins or washers as weight; they are FOOT_T less this deep
+WELL_R0, WELL_R1, ARM_W = 24.0, 82.0, 10.0      # the wells: from and to this far from the centre, and the arms between them
 GLIDE_R0, GLIDE_R1, GLIDE_H = 85.0, 91.0, 0.8   # ring the housing glides on
 
 PAD_D, PAD_N, PAD_AT = 25.0, 6, 91.3     # stick-on grip pads: size, how many, and distance from the centre
@@ -131,10 +133,13 @@ def female():
 
 
 def make_foot():
-    f = cyl(FOOT_R, 0, FOOT_T) - cyl(78, -1, 9)
-    for i in range(3):
-        f += Rot(0, 0, 60 * i) * box(-80, 80, -7, 7, 0, FOOT_T)
-    f += cyl(27, 0, FOOT_T)
+    f = cyl(FOOT_R, 0, FOOT_T)
+    well = cyl(WELL_R1, WELL_BASE, 9) - cyl(WELL_R0, 0, 10)
+    c = ARM_W / 2 / sin(radians(30))        # where the sides of two neighbouring arms meet
+    well &= slab([(c, 0), (c + 200 * cos(radians(30)), 100), (c + 200 * cos(radians(30)), -100)], WELL_BASE, 9)
+    well = fillet(well.edges().filter_by(Axis.Z), 3)
+    for i in range(6):
+        f -= Rot(0, 0, 30 + 60 * i) * well
     f = f & lathe([(0, 0), (FOOT_R - .5, 0), (FOOT_R, .5), (FOOT_R, FOOT_T - 1), (FOOT_R - 1, FOOT_T), (0, FOOT_T)])
     f += cyl(GLIDE_R1, FOOT_T - 1, HOUSE_Z) - cyl(GLIDE_R0, 0, 9)
     p = POST_R
