@@ -46,7 +46,7 @@ FRONT_R = R - 0.5
 D_FLOOR, D_WALL, D_FRONT = 4.0, 1.8, 2.4
 NOTCH_W, NOTCH_H = 30.0, 14.0   # finger notch in the front
 SPLIT_T = 1.8                   # wall down the middle of each drawer; 0 for none
-LABELS = ["0", "1", "2", "3", "necklace"]   # one engraved drawer for each: text, or a name from SYMBOLS
+LABELS = []             # one extra engraved drawer for each: text such as "A", or a name from SYMBOLS. They print poorly on the front
 LABEL_SIZE, LABEL_DEEP, LABEL_Z = 12.0, 0.8, 7.6     # under the finger notch
 SYMBOL_ANGLE = 24.0             # symbols sit this far round the front from the notch
 DIP_L, DIP_Z = 17.0, 8.8        # it dips behind the notch: length, and height left, so a finger fits
@@ -265,7 +265,7 @@ def grid(arcs, angle, z0, z1):
         g += [Rot(0, 0, a) * box(arcs[-1], 120, -t, t, z0, z1) for a in (-angle, angle)]
     return sum(g[1:], g[0])
 
-def make_slim(inside, back, fin_y, symbol=None, arcs=(), angle=0):
+def make_slim(inside, back, fin_y, arcs=(), angle=0):
     """A shallow drawer for the double set: its floor is thick only over the rail, where the splitter stands."""
     side = DIV / 2 + FRAME_GAP + FRAME_T + SIDE_GAP
     h = THIN + inside
@@ -282,14 +282,13 @@ def make_slim(inside, back, fin_y, symbol=None, arcs=(), angle=0):
     fin = box(x - D_FRONT + .4, x + FIN_L, fin_y - FIN_T / 2, fin_y + FIN_T / 2, 0, h)
     fin = fillet(fin.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 1.5)
     d += fin
-    d -= make_groove(back)
-    return engrave(d, symbol, h / 2) if symbol else d
+    return d - make_groove(back)
 
 def make_double():
     """The four parts, each in its place above the housing's floor."""
     return {"double_frame": make_frame(), "double_shelf": Pos(0, 0, SHELF_Z) * make_shelf(),
-            "double_low": make_slim(LOW_IN, LOW_BACK, -FIN_Y, "small_ring", RING_R),
-            "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, FIN_Y, "small_necklace", NECK_R, NECK_A)}
+            "double_low": make_slim(LOW_IN, LOW_BACK, -FIN_Y, RING_R),
+            "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, FIN_Y, NECK_R, NECK_A)}
 
 
 def make_tray():
@@ -303,7 +302,7 @@ def make_tray():
     for p, q in TONGUES:
         t -= sides(a + .2, FRAME_T - .4, p - .3, q + .3, -1, 1.3)
         t += sides(a + .4, TRAY_WALL - .8, p, q, h - .1, h + 1.6)
-    return engrave(t, "small_necklace", h / 2)
+    return t
 
 def make_cover():
     """Lifts off one quarter. z = 0 at its underside, level with the top of the housing's walls."""
@@ -338,15 +337,6 @@ def make_whole():
     return w | {(k, i): Rot(0, 0, 90 * i) * Pos(0, 0, up) * v for i in range(3) for k, v in f.items()}
 
 
-def small_ring():
-    """A ring with a stone, about 6 x 9 mm."""
-    return Pos(0, -1.2) * (Circle(3.2) - Circle(2.0)) + Pos(0, 2.8) * Rot(0, 0, 45) * Rectangle(2.4, 2.4)
-
-def small_necklace():
-    """A chain with a drop, about 9 x 8 mm."""
-    c = trace(Spline(*[(4.0 * cos(pi * (1 + i / 12)), 3.4 + 4.6 * sin(pi * (1 + i / 12))) for i in range(13)]), line_width=1.1)
-    return c + Pos(0, -2.4) * Circle(1.4)
-
 def necklace():
     """A beaded chain with a drop pendant, about 21 x 21 mm. Every line is at least 1.2 wide, so it prints clearly."""
     chain = Spline(*[(9.3 * cos(pi * (1 + i / 12)), 9.2 + 13.2 * sin(pi * (1 + i / 12))) for i in range(13)])
@@ -355,13 +345,13 @@ def necklace():
     y, r = -7.7, 2.7        # the drop: a circle, and a tip that touches the chain
     return s + Pos(0, y) * Circle(r) + make_face(Polyline((0, -3.6), (-r * .87, y + r * .5), (r * .87, y + r * .5), close=True))
 
-SYMBOLS = {"necklace": necklace, "small_ring": small_ring, "small_necklace": small_necklace}
+SYMBOLS = {"necklace": necklace}
 
-def engrave(drawer, label, z=DRAWER_H / 2):
+def engrave(drawer, label):
     """The label on the front, the same depth all the way round the curve. Symbols go left of the finger notch."""
     symbol = label in SYMBOLS
     t = SYMBOLS[label]() if symbol else Text(label, font_size=LABEL_SIZE, font_style=FontStyle.BOLD, align=(Align.CENTER, Align.CENTER))
-    t = extrude(Plane((FRONT_R + 1, 0, z if symbol else LABEL_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * t, -6)
+    t = extrude(Plane((FRONT_R + 1, 0, DRAWER_H / 2 if symbol else LABEL_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * t, -6)
     t = Rot(0, 0, -SYMBOL_ANGLE if symbol else 0) * t
     return drawer - (t - cyl(FRONT_R - LABEL_DEEP, -1, 40))
 
@@ -403,7 +393,7 @@ def placed(open_by=(0, 0, 0, 0)):
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    only = sys.argv[1:]             # e.g. drawer_0; nothing = build everything
+    only = sys.argv[1:]             # e.g. double_low; nothing = build everything
     parts = {}
     if not only or any(k.startswith("drawer") for k in only):
         parts["drawer"] = make_drawer()

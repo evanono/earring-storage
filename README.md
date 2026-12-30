@@ -10,7 +10,8 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Changed after that test:** the slider could be lifted off its rail too easily, so the rail is now 2.6 mm high instead of 1.8.
 - **Tested again with a new rail and slider:** the taller rail works well.
 - **Printed:** the housing.
-- **Next:** one double quarter (below), which is designed but not printed yet.
+- **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
+- **Next:** the other quarters, and the covers in transparent filament. One cover gets a signature, which is still to be added.
 
 ## Layer 1
 
@@ -23,7 +24,7 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 
 ![Whole organiser](preview_whole.png)
 
-Three quarters with a necklace tray (yellow) over a ring drawer (blue), and one quarter with a tall drawer for rings that need more height. **Test print first:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 85 g together (estimated with PrusaSlicer, not Bambu Studio).
+Three quarters with a necklace tray (yellow) over a ring drawer (blue), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 85 g together (estimated with PrusaSlicer, not Bambu Studio).
 
 The tall drawer is `drawer.stl` under `tall_cover.stl`, which is glued on and reaches in under the cap.
 
@@ -51,7 +52,7 @@ To fit it, put a strip of thin double-sided tape on the outside of the frame's t
 
 ![Fixed tray](preview_fixed.png)
 
-The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Designed, not printed yet.
+The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Printed and works; the cover is not printed yet.
 
 - **Tray:** 12.4 mm deep inside, with the same eight cells and a flat floor with rounded edges.
 - **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
@@ -77,9 +78,7 @@ The test pieces are done. The cap printed with them is the real one, so keep it.
 | `foot.stl` | 1 | 2 h 31 min | 66 g |
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `lid.stl` | 1 | 1 h 45 min | 73 g |
-| `drawer_0.stl` to `drawer_3.stl` | 1 of each | 1 h 6 min | 38 g |
-| `drawer_necklace.stl` | | 1 h 6 min | 38 g | Same drawer with a necklace symbol, to use instead of a numbered one |
-| `drawer.stl` | | 1 h 5 min | 38 g | Same drawer without a number |
+| `drawer.stl` | 1 | 1 h 5 min | 38 g | The tall drawer |
 
 These are Bambu Studio estimates with standard settings. For a stronger post, set 5 walls for the foot and the cap; that takes a little longer.
 
@@ -111,9 +110,8 @@ You don't need to know Python or CAD. An AI agent that can edit files and run co
 After that, just say what you want. For example:
 
 - "Make the drawers 10 mm deeper."
-- "Label the drawers A, B, C and D instead of numbers."
+- "Put the letters A, B, C and D on the drawers."
 - "Take the splitter out of the drawers, so each one is a single big compartment."
-- "Add a ring symbol I can put on a drawer, like the necklace one."
 - "I printed the test pieces and the drawer is too hard to pull open. What should we change?"
 - "My printer bed is 180 mm wide. What would need to change to fit?"
 
@@ -162,7 +160,7 @@ Settings are at the top of `model.py`. It needs [uv](https://docs.astral.sh/uv/)
 
 ```bash
 uv run python model.py                      # rebuild print/*.stl and assembly.step
-uv run python model.py drawer_0             # rebuild one file only
+uv run python model.py drawer               # rebuild one file only
 uv run python check.py fit                  # clashes should be 0
 uv run python check.py slide                # drawer against rail: only the click and the stop should touch
 uv run python check.py thread               # the screw joint
@@ -183,7 +181,7 @@ uv run python check.py render preview.png   # update the picture
 | The drawers click too hard or too softly | `CLICK_W` (smaller is harder) |
 | The drawers come out too easily | `MOUTH_W` (smaller is harder; keep it above `RAIL_W`) |
 | The drawers slip off the rail when lifted | `RAIL_H` and `GROOVE_H`, by the same amount |
-| You want other labels, for example 4 or A | `LABELS`; symbols are drawn in `SYMBOLS` |
+| You want labels on the tall drawers, for example 4 or A | `LABELS`; symbols are drawn in `SYMBOLS` |
 | You want deeper drawers | `DRAWER_H` |
 | You want drawers without a splitter | `SPLIT_T = 0` |
 | You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
