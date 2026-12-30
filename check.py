@@ -1,4 +1,4 @@
-"""Checks: fit | slide | thread | mesh | render FILE"""
+"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | whole | render_whole FILE"""
 import sys
 from math import degrees
 from model import *
@@ -37,6 +37,54 @@ elif mode == "slide":       # overlap with the rail, in mm3: only the click and 
     out = TRAVEL
     inside = R - (BACK_X + out)
     print(f"open {out:.0f} mm: {inside:.0f} mm still inside, front drops about {TOP_GAP / inside * (FRONT_R - BACK_X - inside):.1f} mm")
+elif mode == "double":      # the double drawer in one quarter: fit, then both drawers against their rails
+    p = {"housing": make_housing(), "lid": Pos(0, 0, LID_Z) * make_lid(), **{k: Pos(0, 0, FLOOR) * v for k, v in make_double().items()}}
+    names = list(p)
+    for i, a in enumerate(names):
+        print(a, {b: round(vol(p[a], p[b]), 2) for b in names[i + 1:]}, flush=True)
+    for k in ("double_low", "double_high"):
+        rest = [p[o] & box(0, 170, -99, 99, -9, 99) for o in names if o != k]
+        at = lambda s, up=0.05: round(sum(vol(o, Pos(s, 0, up) * p[k]) for o in rest), 2)
+        print(k, "click:", {s: at(s) for s in (1, 2, 3, 4, 5)}, "| sliding:", {s: at(s) for s in (10, 25, 40, 47)}, "| stop:", {s: at(s) for s in (49, 50, 51, 52, 53, 54, 55, 58)}, "| stop lifted:", at(54, TOP_GAP - .02), flush=True)
+elif mode == "fixed":       # the fixed tray and its cover: fit with the cap on, lifting the cover off, and the drawer below
+    p = {"foot": Pos(0, 0, -HOUSE_Z) * make_foot(), "housing": make_housing(), "cap": Pos(0, 0, SEAT_Z - HOUSE_Z) * make_cap(), **{k: Pos(0, 0, FLOOR) * v for k, v in make_fixed().items()}}
+    names = list(p)
+    for i, a in enumerate(names):
+        print(a, {b: round(vol(p[a], p[b]), 2) for b in names[i + 1:]}, flush=True)
+    on = lambda k, x, z: round(sum(vol(p[o], Pos(x, 0, z) * p[k]) for o in names if o not in (k, "foot")), 2)
+    print("cover raised with the cap on:", {z: on("double_cover", 0, z) for z in (.5, 1, 2, 2.5)}, "| pushed sideways (should clash):", {x: on("double_cover", x, .1) for x in (-1.5, 1.2)})
+    print("not quite in line, 0.3 each way:", {(x, y): round(sum(vol(p[o], Pos(x, y, .05) * p["double_cover"]) for o in names if o not in ("double_cover", "foot")), 2) for x in (0, .3) for y in (-.3, .3)})
+    hook = lambda a, x=0: round(sum(vol(p[o], Pos(HUB_TOP_R + 1 + x, 0, LID_Z + .05 + a / 12) * Rot(0, -a, 0) * Pos(-HUB_TOP_R - 1, 0, -LID_Z) * p["double_cover"]) for o in names if o not in ("double_cover", "foot")), 2)
+    print("back edge in first, front lowered from (degrees):", {a: hook(a, .3) for a in (8, 6, 4, 2, 1)})
+    beside = [Rot(0, 0, q) * p["double_cover"] for q in (90, -90)]
+    print("cover raised 2 and pulled out:", {x: round(on("double_cover", x, 2) + sum(vol(o, Pos(x, 0, 2) * p["double_cover"]) for o in beside), 2) for x in (0, 5, 20, 50, 90)})
+    print("drawer below, sliding:", {x: on("double_low", x, .05) for x in (10, 25, 40, 47)}, "| stop:", on("double_low", 53, .05), "| cover touches a cover next to it:", round(vol(p["double_cover"], Rot(0, 0, 90) * p["double_cover"]), 2))
+elif mode == "whole":       # three double quarters and a tall one: total overlap with everything else, should all be 0
+    w = make_whole()
+    near = lambda a, b: a[1] == b[1] or (a[1] - b[1]) % 4 in (1, 3) or "foot" in (a[0], b[0]) or "housing" in (a[0], b[0]) or "cap" in (a[0], b[0])
+    print({f"{a[0]} {a[1]}": round(sum(vol(w[a], w[b]) for b in w if b != a and near(a, b)), 2) for a in w if a[0] not in ("foot", "housing", "cap")})
+    out = Rot(0, 0, 270) * Pos(TRAVEL - 1, 0, 0) * Rot(0, 0, 90) * w["drawer", 3]
+    print("tall drawer open:", round(sum(vol(out, w[b]) for b in w if b != ("drawer", 3)), 2))
+elif mode == "render_whole":
+    import pyvista as pv
+    def mesh(p):
+        v, t = p.tessellate(0.05, 0.2)
+        return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
+    col = {"double_tray": "#a9d4ec", "double_low": "#f2c1c8", "drawer": "#b99678", "foot": "#f1f0ec", "cap": "#f1f0ec", "double_frame": "#f1f0ec"}
+    m = {k: mesh(v) for k, v in make_whole().items()}
+    pl = pv.Plotter(off_screen=True, shape=(1, 2), window_size=(2400, 1100), border=False)
+    def view(c, move, hide, cam, focus, zoom):
+        pl.subplot(0, c); pl.set_background("white")
+        for (k, i), g in m.items():
+            if (k, i) in hide: continue
+            s = move.get((k, i))
+            if s: g = g.translate((s[0] * cos(pi / 2 * i), s[0] * sin(pi / 2 * i), s[1]), inplace=False)
+            pl.add_mesh(g, color=col.get(k, "#efede6")); pl.add_mesh(g.extract_feature_edges(35), color="#26303f", line_width=1.2)
+        pl.camera_position = [tuple(700 * a + b for a, b in zip(cam, focus)), focus, (0, 0, 1)]
+        pl.camera.zoom(zoom)
+    view(0, {}, (), (.55, -.6, .5), (0, 0, 20), 1.75)
+    view(1, {("double_low", 0): (48, 0), ("drawer", 3): (50, 0), ("double_cover", 0): (75, 4)}, [("double_cover", 1), ("double_cover", 0), ("double_cover", 2)], (.5, -.5, .95), (15, -15, 20), 1.45)
+    pl.screenshot(sys.argv[2])
 elif mode == "thread":
     near = cyl(21, SEAT_Z - 3, SEAT_Z + 60)
     f, c = make_foot() & near, Pos(0, 0, SEAT_Z) * make_cap()
@@ -50,6 +98,41 @@ elif mode == "mesh":
         z = m.triangles_center[:, 2]
         over = (n[:, 2] < -0.75) & (z > 0.15)
         print(f"{f.stem:12s} watertight {m.is_watertight} bed contact {a[(n[:,2]<-.99)&(z<.05)].sum():6.0f} mm2  steep overhang {a[over].sum():5.0f} mm2 at z {sorted(set(z[over].round(1).tolist()))[:10]}")
+elif mode in ("render_double", "render_fixed"):
+    import pyvista as pv
+    def mesh(p):
+        v, t = p.tessellate(0.05, 0.2)
+        return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
+    fixed = mode == "render_fixed"
+    d = make_fixed() if fixed else make_double()
+    col = {"housing": "#e4e4e0", "lid": "#e4e4e0", "double_frame": "#f1f0ec", "double_shelf": "#f1f0ec", "double_low": "#f2c1c8", "double_high": "#a9d4ec", "double_tray": "#a9d4ec", "double_cover": "#dfe8ec", "cap": "#f1f0ec", "foot": "#f1f0ec"}
+    house, lid = mesh(make_housing()), mesh(Pos(0, 0, LID_Z) * make_lid())
+    def parts(low, high, up=(0, 0, 0, 0)):
+        m = {"double_frame": (0, up[0]), "double_shelf": (0, up[1]), "double_low": (low, up[2]), "double_high": (high, up[3])}
+        return {"housing": house, **{k: mesh(Pos(x, 0, FLOOR + z) * d[k]) for k, (x, z) in m.items()}}
+    pl = pv.Plotter(off_screen=True, shape=(2, 2), window_size=(2000, 1500), border=False)
+    def view(r, c, ps, cam, focus, zoom, clip=None):
+        pl.subplot(r, c); pl.set_background("white")
+        for k, m in ps.items():
+            if clip: m = m.clip(normal=clip, origin=(0, 30, 0))
+            if not m.n_points: continue
+            pl.add_mesh(m, color=col[k]); pl.add_mesh(m.extract_feature_edges(35), color="#10243a", line_width=1.2)
+        pl.camera_position = [tuple(700 * a + b for a, b in zip(cam, focus)), focus, (0, 0, 1)]
+        pl.camera.zoom(zoom)
+    if fixed:
+        ends = {"foot": mesh(Pos(0, 0, -HOUSE_Z) * make_foot()), "cap": mesh(Pos(0, 0, SEAT_Z - HOUSE_Z) * make_cap())}
+        def show(low, *up):
+            return {"housing": house, **{k: mesh(Pos(low if k == "double_low" else 0, 0, FLOOR + z) * d[k]) for k, z in zip(("double_frame", "double_low", "double_tray", "double_cover"), up)}}
+        view(0, 0, {**ends, **show(0, 0, 0, 0, 0)}, (.9, .3, .5), (10, 0, 20), 1.6)
+        view(0, 1, {**ends, **show(48, 0, 0, 0, 60)}, (.8, .3, .7), (30, 0, 35), 1.4)
+        view(1, 0, show(0, 30, 62, 95, 135), (.8, .3, .4), (40, 0, 75), 1.4)
+        view(1, 1, show(0, 0, 0, 0, 0), (0, -1, 0), (60, 0, 17), 4.2, clip="-y")
+        pl.screenshot(sys.argv[2]); sys.exit()
+    view(0, 0, {**parts(0, 0), "lid": lid}, (.9, .3, .35), (20, 0, 15), 1.8)
+    view(0, 1, parts(48, 25), (.7, .35, .8), (30, 0, 15), 1.7)
+    view(1, 0, parts(0, 0, (30, 65, 100, 135)), (.8, .3, .4), (40, 0, 75), 1.4)
+    view(1, 1, {**parts(0, 0), "lid": lid}, (0, -1, 0), (60, 0, 17), 4.2, clip="-y")
+    pl.screenshot(sys.argv[2])
 elif mode == "render":
     import pyvista as pv
     def mesh(p):

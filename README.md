@@ -9,14 +9,70 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Tested with a real print:** the screw joint, the turning, and the drawer's click and stop.
 - **Changed after that test:** the slider could be lifted off its rail too easily, so the rail is now 2.6 mm high instead of 1.8.
 - **Tested again with a new rail and slider:** the taller rail works well.
-- **Next:** the housing and one drawer. The large parts are not printed yet.
+- **Printed:** the housing.
+- **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
+- **Next:** the other quarters, and the covers in transparent filament. One cover gets a signature, which is still to be added.
 
 ## Layer 1
 
-- **Size:** 210 mm across the foot, 200 mm across the housing, 42 mm high to the lid's rim, 69 mm with the cap.
+- **Size:** 210 mm across the foot, 200 mm across the housing, 44 mm high to the lid's rim, 71 mm with the cap.
 - **Drawers:** 25 mm deep inside, with a splitter down the middle, so there are eight compartments. The splitter dips to 5 mm above the floor behind the finger notch. They click shut, stop after 52 mm and come right out with a firm pull.
 - **Turning:** the housing turns on a smooth 24 mm collar. The next part screws down onto the end of the collar, 0.5 mm above the housing, so tightening it can't clamp the housing.
 - **Lid:** the top is a shallow tray with a 2 mm rim.
+
+## Planned layout
+
+![Whole organiser](preview_whole.png)
+
+Three quarters with a necklace tray (baby blue) over a ring drawer (pink), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 85 g together (estimated with PrusaSlicer, not Bambu Studio).
+
+The tall drawer is `drawer.stl` under `tall_cover.stl`, which is glued on and reaches in under the cap.
+
+## Double drawer
+
+![Double drawer](preview_double.png)
+
+Two shallow drawers in place of one tall one. They drop into the housing as it is, so it needs no reprint, and each quarter can have either kind.
+
+- **Lower drawer, for rings:** 13.2 mm deep inside, four compartments. It opens 50 mm.
+- **Upper drawer, for necklaces:** 10 mm deep inside, with a grid of eight cells so chains don't tangle. It opens 52 mm.
+- **Frame and shelf:** the frame stands on the housing's floor and the shelf locks onto it. The shelf has the same rail as the housing.
+- **Handles:** a small fin on each front to pinch, set apart so you don't grab both.
+
+To fit it, put a strip of thin double-sided tape on the outside of the frame's two side walls and lower it in. Tape the shelf's sides too, then press it onto the frame. Slide in the drawers. The upper drawer needs the lid on, or it can tip when it is open.
+
+| File in `print/` | Copies for each quarter |
+|---|---|
+| `double_frame.stl` | 1, with a brim |
+| `double_shelf.stl` | 1 |
+| `double_low.stl` | 1 |
+| `double_high.stl` | 1 |
+
+### Fixed tray instead of the upper drawer
+
+![Fixed tray](preview_fixed.png)
+
+The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Printed and works. The first cover fitted but was fiddly to seat, so it was redesigned; the new one is not printed yet.
+
+- **Tray:** 12.4 mm deep inside, with the same eight cells and a flat floor with rounded edges.
+- **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
+- **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
+- **Fit:** the plate is 2.6 mm thick with a 3 mm rim at the front, so jewellery can lie on top. It rests on the tray all the way round, with 0.3 mm of play beside the walls and sloped edges underneath. A small lip goes in under the cap: put that edge in first, then lower the front.
+- **Opening it:** raise the cover 2 mm and pull it straight out towards you, so it needs almost no height. A layer above still has to leave room for a hand, about 4 cm.
+
+## Weight in the foot
+
+Upper layers will make the stand tall, so the foot has six wells, 5 mm deep, for coins or steel washers. They are hidden under the housing.
+
+- **What fits:** two layers of three coins, up to 28 mm across and 2.4 mm thick, in each well. 36 coins of 7 g add about 250 g.
+- **How:** share them evenly, fix them with a dab of glue or tape, and keep everything below the top of the arms so the housing can turn.
+- **When:** any time. Take off the cap and lift the housing off. The stand works without weight too.
+
+With three upper layers and no jewellery, the estimated sideways push at the top that tips it goes from about 220 g to about 310 g.
+
+## Grip pads
+
+Six stick-on pads, 25 mm round, go under the foot where each arm meets the outer ring. `foot.stl` has a shallow circle engraved round each place.
 
 ## Printing
 
@@ -30,12 +86,10 @@ The test pieces are done. The cap printed with them is the real one, so keep it.
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |
 | `cap.stl` | 1 | 42 min | 7 g |
-| `foot.stl` | 1 | 2 h 31 min | 66 g |
+| `foot.stl` | 1 | about 4 h | about 120 g | With 5 walls; estimated with PrusaSlicer |
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `lid.stl` | 1 | 1 h 45 min | 73 g |
-| `drawer_0.stl` to `drawer_3.stl` | 1 of each | 1 h 6 min | 38 g |
-| `drawer_necklace.stl` | | 1 h 6 min | 38 g | Same drawer with a necklace symbol, to use instead of a numbered one |
-| `drawer.stl` | | 1 h 5 min | 38 g | Same drawer without a number |
+| `drawer.stl` | 1 | 1 h 5 min | 38 g | The tall drawer |
 
 These are Bambu Studio estimates with standard settings. For a stronger post, set 5 walls for the foot and the cap; that takes a little longer.
 
@@ -67,9 +121,8 @@ You don't need to know Python or CAD. An AI agent that can edit files and run co
 After that, just say what you want. For example:
 
 - "Make the drawers 10 mm deeper."
-- "Label the drawers A, B, C and D instead of numbers."
+- "Put the letters A, B, C and D on the drawers."
 - "Take the splitter out of the drawers, so each one is a single big compartment."
-- "Add a ring symbol I can put on a drawer, like the necklace one."
 - "I printed the test pieces and the drawer is too hard to pull open. What should we change?"
 - "My printer bed is 180 mm wide. What would need to change to fit?"
 
@@ -96,6 +149,9 @@ It helps to say which printer and filament you have, and to send photos of anyth
 - `fit`: every number is 0.
 - `slide`: 0 for "shut" and "sliding", and above 0 only around the click and the stop.
 - `thread`: 0 for "screwed down" and "unscrewing", and above 0 where it says "should clash".
+- `double`: like `fit` and `slide`, for the double drawer.
+- `fixed`: 0 everywhere except "pushed sideways" and the stop.
+- `whole`: every number is 0.
 - `mesh`: every file is watertight. The steep overhangs it lists for the current design print without supports; look into any new ones.
 
 **Take care with**
@@ -115,10 +171,16 @@ Settings are at the top of `model.py`. It needs [uv](https://docs.astral.sh/uv/)
 
 ```bash
 uv run python model.py                      # rebuild print/*.stl and assembly.step
-uv run python model.py drawer_0             # rebuild one file only
+uv run python model.py drawer               # rebuild one file only
 uv run python check.py fit                  # clashes should be 0
 uv run python check.py slide                # drawer against rail: only the click and the stop should touch
 uv run python check.py thread               # the screw joint
+uv run python check.py double               # double drawer: fit, click and stop
+uv run python check.py render_double preview_double.png
+uv run python check.py fixed                # fixed tray: fit, and lifting the cover
+uv run python check.py render_fixed preview_fixed.png
+uv run python check.py whole                # three double quarters and a tall one
+uv run python check.py render_whole preview_whole.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture
 ```
@@ -130,9 +192,13 @@ uv run python check.py render preview.png   # update the picture
 | The drawers click too hard or too softly | `CLICK_W` (smaller is harder) |
 | The drawers come out too easily | `MOUTH_W` (smaller is harder; keep it above `RAIL_W`) |
 | The drawers slip off the rail when lifted | `RAIL_H` and `GROOVE_H`, by the same amount |
-| You want other labels, for example 4 or A | `LABELS`; symbols are drawn in `SYMBOLS` |
+| You want labels on the tall drawers, for example 4 or A | `LABELS`; symbols are drawn in `SYMBOLS` |
 | You want deeper drawers | `DRAWER_H` |
 | You want drawers without a splitter | `SPLIT_T = 0` |
+| You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
+| You want bigger or no necklace cells | `NECK_R`, `NECK_A`; `GRID_T = 0` for none |
+| You want other ring compartments | `RING_R` |
+| Your grip pads are another size | `PAD_D` (the ring is 27 mm wide), or `PAD_DEEP = 0` for no marks |
 | Small things slip past the splitter at the front | `DIP_Z` (higher leaves less room for a finger) |
 
 ## Credit and license
