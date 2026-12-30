@@ -79,7 +79,7 @@ RING_R = (68.0,)        # rings, 4 compartments: one curved wall
 # ---- Fixed tray: instead of the shelf and upper drawer. It stays put under a cover that lifts off its quarter ----
 TRAY_FLOOR, TRAY_WALL = 1.6, 2.0
 SCOOP = 3.0             # rounding at the bottom of the cells, so chains can be swept out
-COVER_T, COVER_RIM = 2.4, 1.6   # covers: plate, and the rim on top of it at the front
+COVER_T, COVER_RIM = 2.4, 3.0   # covers: plate, and the rim on top of it at the front
 COVER_GAP, COVER_PLAY = 0.4, 0.4        # from the middle of a wall to the cover's side; and play beside the walls, so it drops in
 COVER_LEAD = 0.8        # slope under the edges that guides it into place
 COVER_IN = HUB_R + 0.5  # inside edge of the cover's full thickness: clear of the cap, so the cap can stay on
