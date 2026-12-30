@@ -79,7 +79,11 @@ RING_R = (68.0,)        # rings, 4 compartments: one curved wall
 # ---- Fixed tray: instead of the shelf and upper drawer. It stays put under a cover that lifts off its quarter ----
 TRAY_FLOOR, TRAY_WALL = 1.6, 2.0
 SCOOP = 3.0             # rounding at the bottom of the cells, so chains can be swept out
-COVER_IN = HUB_R + 0.5  # inside edge of the cover: clear of the cap, so the cap can stay on
+COVER_T, COVER_RIM = 2.4, 1.6   # covers: plate, and the rim on top of it at the front
+COVER_GAP, COVER_PLAY = 0.4, 0.4        # from the middle of a wall to the cover's side; and play beside the walls, so it drops in
+COVER_LEAD = 0.8        # slope under the edges that guides it into place
+COVER_IN = HUB_R + 0.5  # inside edge of the cover's full thickness: clear of the cap, so the cap can stay on
+LIP_T = 1.2             # thin lip from there in under the cap: it closes the gap at the hub
 TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the cover by
 
 # ---- Heights in the housing (z = 0 under its floor) and in the stand ----
@@ -176,10 +180,13 @@ def make_housing():
     r = POST_R + BORE_GAP
     return h - lathe([(0, -1), (r + 3.2, -1), (r + 3.2, 0), (r, 3.2), (r, HUB_H - .6), (r + .6, HUB_H), (r + .6, HUB_H + 1), (0, HUB_H + 1)])
 
+def lid_body(t=LID_T, rim=RIM_H):
+    l = cyl(R, 0, t + rim) - cyl(R - RIM_W, t, 99)
+    return l & lathe([(0, 0), (R - .5, 0), (R, .5), (R, t + rim - .8), (R - .8, t + rim), (0, t + rim)])
+
 def make_lid():
     """z = 0 at its underside."""
-    l = cyl(R, 0, LID_T + RIM_H) - cyl(R - RIM_W, LID_T, 99)
-    l = l & lathe([(0, 0), (R - .5, 0), (R, .5), (R, LID_T + RIM_H - .8), (R - .8, LID_T + RIM_H), (0, LID_T + RIM_H)])
+    l = lid_body()
     l -= cyl(HUB_TOP_R + .25, -1, 99)
     for i in range(4):
         l -= Rot(0, 0, 45 + 90 * i) * box(0, 97.4, -DIV / 2 - .2, DIV / 2 + .2, -1, LID_IN)
@@ -309,22 +316,36 @@ def make_tray():
         t += sides(a + .4, TRAY_WALL - .8, p, q, h - .1, h + 1.6)
     return t
 
+def cover_wedge():
+    k = COVER_GAP * sqrt(2)
+    return slab([(k, 0), (200, 200 - k), (200, k - 200)], 0, 9)
+
+def lead_in(x0, x1, w, h):
+    """Cutter along +X, from z = 0 up: a slot of half width w and height h that opens out at its mouth and far end."""
+    c = COVER_LEAD
+    s = extrude(Plane.YZ.offset(x0) * make_face(Polyline((-w - c, -.01), (w + c, -.01), (w, c), (w, h), (-w, h), (-w, c), close=True)), x1 - x0)
+    return s + extrude(Plane.XZ.offset(-w) * make_face(Polyline((x1 - 1, -.01), (x1 + c, -.01), (x1, c), (x1 - 1, c), close=True)), 2 * w)
+
 def make_cover():
     """Lifts off one quarter. z = 0 at its underside, level with the top of the housing's walls."""
-    a, k = DIV / 2 + FRAME_GAP, .15 * sqrt(2)
-    wedge = slab([(k, 0), (200, 200 - k), (200, k - 200)], 0, LID_T + RIM_H)
-    c = make_lid() & wedge
-    c -= cyl(COVER_IN, -1, 99)
-    c += box(R - 4, R + TAB_L, -TAB_W / 2, TAB_W / 2, 0, LID_T) - cyl(R - 2, -1, 99)
+    c = lid_body(COVER_T, COVER_RIM) & cover_wedge()
+    c -= cyl(COVER_IN, LIP_T, 99)
+    i = HUB_TOP_R + .6
+    c -= lathe([(0, -1), (i + .6, -1), (i + .6, 0), (i, .6), (i, 99), (0, 99)])
+    c += box(R - 4, R + TAB_L, -TAB_W / 2, TAB_W / 2, 0, COVER_T) - cyl(R - 2, -1, 99)
     c = fillet(c.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 4.0)
+    for q in (-45, 45):         # room for the walls, and for the tongues on the tray
+        c -= Rot(0, 0, q) * lead_in(0, 97.8, DIV / 2 + COVER_PLAY, LID_IN + .4)
     for p, q in TONGUES:
-        c -= sides(a + .2, TRAY_WALL - .4, p - .4, q + .4, -1, 1.8)
+        c -= sides(0, DIV / 2 + FRAME_GAP + TRAY_WALL + .4, p - .6, q + .6, -1, 1.8)
     return c
 
 def make_tall_cover():
     """Glued over a quarter with a tall drawer, which it holds down. It reaches in under the cap."""
-    k = .15 * sqrt(2)
-    return make_lid() & slab([(k, 0), (200, 200 - k), (200, k - 200)], 0, LID_T + RIM_H)
+    l = lid_body(COVER_T, COVER_RIM) - cyl(HUB_TOP_R + .25, -1, 99)
+    for q in (-45, 45):
+        l -= Rot(0, 0, q) * box(0, 97.4, -DIV / 2 - .2, DIV / 2 + .2, -1, LID_IN + .2)
+    return l & cover_wedge()
 
 def make_fixed():
     """The fixed-tray version, each part in its place above the housing's floor."""

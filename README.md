@@ -52,11 +52,12 @@ To fit it, put a strip of thin double-sided tape on the outside of the frame's t
 
 ![Fixed tray](preview_fixed.png)
 
-The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Printed and works; the cover is not printed yet.
+The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Printed and works. The first cover fitted but was fiddly to seat, so it was redesigned; the new one is not printed yet.
 
 - **Tray:** 12.4 mm deep inside, with the same eight cells and a flat floor with rounded edges.
 - **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
 - **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
+- **Fit:** the plate is 2.4 mm thick, with 0.4 mm of play beside the walls and sloped edges underneath. A thin lip goes in under the cap: put that edge in first, then lower the front.
 - **Opening it:** raise the cover 2 mm and pull it straight out towards you, so it needs almost no height. A layer above still has to leave room for a hand, about 4 cm.
 
 ## Weight in the foot
