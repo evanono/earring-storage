@@ -69,8 +69,10 @@ FRAME_T, FRAME_GAP = 1.6, 0.3   # side walls of the frame and shelf, and their g
 ARC_T = 1.2             # joins the frame's sides round the hub
 FIN_T, FIN_L, FIN_Y = 3.2, 9.0, 12.0    # pinch handles, and how far each is from the middle, so you never grab both
 
-GRID_R, GRID_A, GRID_T = 66.0, 21.5, 1.4   # necklace grid: a curved wall this far from the centre, and a wall this many
-                        # degrees either side of the middle in front of it, so six cells; GRID_T = 0 for none
+GRID_T = 1.4            # small walls that divide the compartments; 0 for none
+NECK_R, NECK_A = (52.0, 74.5), 21.5     # necklaces, 8 cells: curved walls this far from the centre, and a wall this many
+                        # degrees either side of the middle in the outer band
+RING_R = (68.0,)        # rings, 4 compartments: one curved wall
 
 # ---- Fixed tray: instead of the shelf and upper drawer. It stays put under a cover that lifts off its quarter ----
 TRAY_FLOOR, TRAY_WALL = 1.6, 2.0
@@ -255,7 +257,15 @@ def make_shelf():
         s -= sides(a + .2, FRAME_T - .4, p - .3, q + .3, -1, 1.3)
     return s
 
-def make_slim(inside, back, fin_y, symbol=None, grid=0):
+def grid(arcs, angle, z0, z1):
+    """Curved walls round the centre, and one wall each side of the middle outside the last of them."""
+    t = GRID_T / 2
+    g = [cyl(r + t, z0, z1) - cyl(r - t, z0 - 1, z1 + 1) for r in arcs]
+    if angle:
+        g += [Rot(0, 0, a) * box(arcs[-1], 120, -t, t, z0, z1) for a in (-angle, angle)]
+    return sum(g[1:], g[0])
+
+def make_slim(inside, back, fin_y, symbol=None, arcs=(), angle=0):
     """A shallow drawer for the double set: its floor is thick only over the rail, where the splitter stands."""
     side = DIV / 2 + FRAME_GAP + FRAME_T + SIDE_GAP
     h = THIN + inside
@@ -266,11 +276,8 @@ def make_slim(inside, back, fin_y, symbol=None, grid=0):
     half -= extrude(Plane.YZ * make_face(Polyline((-1, 0), (w + z, 0), (w, z), (-1, z), close=True)), 200)
     half += mirror(half, Plane.XZ)
     d -= half
-    if grid:
-        g = cyl(GRID_R + grid / 2, THIN, h) - cyl(GRID_R - grid / 2, 0, 99)
-        for a in (-GRID_A, GRID_A):
-            g += Rot(0, 0, a) * box(GRID_R, 120, -grid / 2, grid / 2, THIN, h)
-        d += g & half
+    if GRID_T and arcs:
+        d += grid(arcs, angle, THIN, h) & half
     x = sqrt(FRONT_R**2 - fin_y**2)
     fin = box(x - D_FRONT + .4, x + FIN_L, fin_y - FIN_T / 2, fin_y + FIN_T / 2, 0, h)
     fin = fillet(fin.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 1.5)
@@ -281,8 +288,8 @@ def make_slim(inside, back, fin_y, symbol=None, grid=0):
 def make_double():
     """The four parts, each in its place above the housing's floor."""
     return {"double_frame": make_frame(), "double_shelf": Pos(0, 0, SHELF_Z) * make_shelf(),
-            "double_low": make_slim(LOW_IN, LOW_BACK, -FIN_Y, "small_ring"),
-            "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, FIN_Y, "small_necklace", GRID_T)}
+            "double_low": make_slim(LOW_IN, LOW_BACK, -FIN_Y, "small_ring", RING_R),
+            "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, FIN_Y, "small_necklace", NECK_R, NECK_A)}
 
 
 def make_tray():
@@ -291,9 +298,7 @@ def make_tray():
     t = quarter(a, BACK_X, FRONT_R, 0, h, 2.5)
     c = quarter(a + TRAY_WALL, BACK_X + TRAY_WALL, FRONT_R - D_FRONT, TRAY_FLOOR, h + 5, 4.0) - box(0, 200, -SPLIT_T / 2, SPLIT_T / 2, 0, 99)
     if GRID_T:
-        c -= cyl(GRID_R + GRID_T / 2, 0, 99) - cyl(GRID_R - GRID_T / 2, -1, 100)
-        for g in (-GRID_A, GRID_A):
-            c -= Rot(0, 0, g) * box(GRID_R, 120, -GRID_T / 2, GRID_T / 2, 0, 99)
+        c -= grid(NECK_R, NECK_A, 0, 99)
     t -= fillet(c.edges().group_by(Axis.Z)[0], SCOOP)
     for p, q in TONGUES:
         t -= sides(a + .2, FRAME_T - .4, p - .3, q + .3, -1, 1.3)
@@ -312,11 +317,25 @@ def make_cover():
         c -= sides(a + .2, TRAY_WALL - .4, p - .4, q + .4, -1, 1.8)
     return c
 
+def make_tall_cover():
+    """Glued over a quarter with a tall drawer, which it holds down. It reaches in under the cap."""
+    k = .15 * sqrt(2)
+    return make_lid() & slab([(k, 0), (200, 200 - k), (200, k - 200)], 0, LID_T + RIM_H)
+
 def make_fixed():
     """The fixed-tray version, each part in its place above the housing's floor."""
     d = make_double()
     return {"double_frame": d["double_frame"], "double_low": d["double_low"],
             "double_tray": Pos(0, 0, SHELF_Z) * make_tray(), "double_cover": Pos(0, 0, LID_Z - FLOOR) * make_cover()}
+
+
+def make_whole():
+    """The whole organiser: three quarters with a fixed tray over a ring drawer, and one with a tall drawer. (part, quarter) -> shape"""
+    up = HOUSE_Z + FLOOR
+    w = {("foot", 0): make_foot(), ("housing", 0): Pos(0, 0, HOUSE_Z) * make_housing(), ("cap", 0): Pos(0, 0, SEAT_Z) * make_cap(),
+         ("drawer", 3): Rot(0, 0, 270) * Pos(0, 0, up) * make_drawer(), ("tall_cover", 3): Rot(0, 0, 270) * Pos(0, 0, HOUSE_Z + LID_Z) * make_tall_cover()}
+    f = make_fixed()
+    return w | {(k, i): Rot(0, 0, 90 * i) * Pos(0, 0, up) * v for i in range(3) for k, v in f.items()}
 
 
 def small_ring():
@@ -390,7 +409,7 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_cover": make_tall_cover()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)

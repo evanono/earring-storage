@@ -1,4 +1,4 @@
-"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE"""
+"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | whole | render_whole FILE"""
 import sys
 from math import degrees
 from model import *
@@ -56,6 +56,32 @@ elif mode == "fixed":       # the fixed tray and its cover: fit with the cap on,
     beside = [Rot(0, 0, q) * p["double_cover"] for q in (90, -90)]
     print("cover raised 2 and pulled out:", {x: round(on("double_cover", x, 2) + sum(vol(o, Pos(x, 0, 2) * p["double_cover"]) for o in beside), 2) for x in (0, 5, 20, 50, 90)})
     print("drawer below, sliding:", {x: on("double_low", x, .05) for x in (10, 25, 40, 47)}, "| stop:", on("double_low", 53, .05), "| cover touches a cover next to it:", round(vol(p["double_cover"], Rot(0, 0, 90) * p["double_cover"]), 2))
+elif mode == "whole":       # three double quarters and a tall one: total overlap with everything else, should all be 0
+    w = make_whole()
+    near = lambda a, b: a[1] == b[1] or (a[1] - b[1]) % 4 in (1, 3) or "foot" in (a[0], b[0]) or "housing" in (a[0], b[0]) or "cap" in (a[0], b[0])
+    print({f"{a[0]} {a[1]}": round(sum(vol(w[a], w[b]) for b in w if b != a and near(a, b)), 2) for a in w if a[0] not in ("foot", "housing", "cap")})
+    out = Rot(0, 0, 270) * Pos(TRAVEL - 1, 0, 0) * Rot(0, 0, 90) * w["drawer", 3]
+    print("tall drawer open:", round(sum(vol(out, w[b]) for b in w if b != ("drawer", 3)), 2))
+elif mode == "render_whole":
+    import pyvista as pv
+    def mesh(p):
+        v, t = p.tessellate(0.05, 0.2)
+        return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
+    col = {"double_tray": "#f2cf4a", "double_low": "#4f83e0", "drawer": "#d98f8f", "foot": "#c9c6bd", "cap": "#c9c6bd", "double_frame": "#dedbd2"}
+    m = {k: mesh(v) for k, v in make_whole().items()}
+    pl = pv.Plotter(off_screen=True, shape=(1, 2), window_size=(2400, 1100), border=False)
+    def view(c, move, hide, cam, focus, zoom):
+        pl.subplot(0, c); pl.set_background("white")
+        for (k, i), g in m.items():
+            if (k, i) in hide: continue
+            s = move.get((k, i))
+            if s: g = g.translate((s[0] * cos(pi / 2 * i), s[0] * sin(pi / 2 * i), s[1]), inplace=False)
+            pl.add_mesh(g, color=col.get(k, "#efede6")); pl.add_mesh(g.extract_feature_edges(35), color="#26303f", line_width=1.2)
+        pl.camera_position = [tuple(700 * a + b for a, b in zip(cam, focus)), focus, (0, 0, 1)]
+        pl.camera.zoom(zoom)
+    view(0, {}, (), (.55, -.6, .5), (0, 0, 20), 1.75)
+    view(1, {("double_low", 0): (48, 0), ("drawer", 3): (50, 0), ("double_cover", 0): (75, 4)}, [("double_cover", 1), ("double_cover", 0), ("double_cover", 2)], (.5, -.5, .95), (15, -15, 20), 1.45)
+    pl.screenshot(sys.argv[2])
 elif mode == "thread":
     near = cyl(21, SEAT_Z - 3, SEAT_Z + 60)
     f, c = make_foot() & near, Pos(0, 0, SEAT_Z) * make_cap()

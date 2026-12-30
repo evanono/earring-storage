@@ -10,7 +10,7 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Changed after that test:** the slider could be lifted off its rail too easily, so the rail is now 2.6 mm high instead of 1.8.
 - **Tested again with a new rail and slider:** the taller rail works well.
 - **Printed:** the housing.
-- **Next:** one double drawer (below), which is designed but not printed yet.
+- **Next:** one double quarter (below), which is designed but not printed yet.
 
 ## Layer 1
 
@@ -19,14 +19,22 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Turning:** the housing turns on a smooth 24 mm collar. The next part screws down onto the end of the collar, 0.5 mm above the housing, so tightening it can't clamp the housing.
 - **Lid:** the top is a shallow tray with a 2 mm rim.
 
+## Planned layout
+
+![Whole organiser](preview_whole.png)
+
+Three quarters with a necklace tray (yellow) over a ring drawer (blue), and one quarter with a tall drawer for rings that need more height. **Test print first:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 85 g together (estimated with PrusaSlicer, not Bambu Studio).
+
+The tall drawer is `drawer.stl` under `tall_cover.stl`, which is glued on and reaches in under the cap.
+
 ## Double drawer
 
 ![Double drawer](preview_double.png)
 
 Two shallow drawers in place of one tall one. They drop into the housing as it is, so it needs no reprint, and each quarter can have either kind.
 
-- **Lower drawer, for rings:** 13.2 mm deep inside, two compartments. It opens 50 mm.
-- **Upper drawer, for necklaces:** 10 mm deep inside, with a grid of six cells so chains don't tangle. It opens 52 mm.
+- **Lower drawer, for rings:** 13.2 mm deep inside, four compartments. It opens 50 mm.
+- **Upper drawer, for necklaces:** 10 mm deep inside, with a grid of eight cells so chains don't tangle. It opens 52 mm.
 - **Frame and shelf:** the frame stands on the housing's floor and the shelf locks onto it. The shelf has the same rail as the housing.
 - **Handles:** a small fin on each front to pinch, set apart so you don't grab both.
 
@@ -45,7 +53,7 @@ To fit it, put a strip of thin double-sided tape on the outside of the frame's t
 
 The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Designed, not printed yet.
 
-- **Tray:** 12.4 mm deep inside, with the same six cells and a flat floor with rounded edges.
+- **Tray:** 12.4 mm deep inside, with the same eight cells and a flat floor with rounded edges.
 - **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
 - **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
 - **Opening it:** raise the cover 2 mm and pull it straight out towards you, so it needs almost no height. A layer above still has to leave room for a hand, about 4 cm.
@@ -134,6 +142,7 @@ It helps to say which printer and filament you have, and to send photos of anyth
 - `thread`: 0 for "screwed down" and "unscrewing", and above 0 where it says "should clash".
 - `double`: like `fit` and `slide`, for the double drawer.
 - `fixed`: 0 everywhere except "pushed sideways" and the stop.
+- `whole`: every number is 0.
 - `mesh`: every file is watertight. The steep overhangs it lists for the current design print without supports; look into any new ones.
 
 **Take care with**
@@ -161,6 +170,8 @@ uv run python check.py double               # double drawer: fit, click and stop
 uv run python check.py render_double preview_double.png
 uv run python check.py fixed                # fixed tray: fit, and lifting the cover
 uv run python check.py render_fixed preview_fixed.png
+uv run python check.py whole                # three double quarters and a tall one
+uv run python check.py render_whole preview_whole.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture
 ```
@@ -176,7 +187,8 @@ uv run python check.py render preview.png   # update the picture
 | You want deeper drawers | `DRAWER_H` |
 | You want drawers without a splitter | `SPLIT_T = 0` |
 | You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
-| You want bigger or no necklace cells | `GRID_R`, `GRID_A`; `GRID_T = 0` for none |
+| You want bigger or no necklace cells | `NECK_R`, `NECK_A`; `GRID_T = 0` for none |
+| You want other ring compartments | `RING_R` |
 | Your grip pads are another size | `PAD_D` (the ring is 27 mm wide), or `PAD_DEEP = 0` for no marks |
 | Small things slip past the splitter at the front | `DIP_Z` (higher leaves less room for a finger) |
 
