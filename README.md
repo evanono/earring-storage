@@ -48,7 +48,7 @@ The same frame and lower drawer can carry a fixed necklace tray under a cover th
 - **Tray:** 12.4 mm deep inside, with the same six cells and a flat floor with rounded edges.
 - **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
 - **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
-- **A layer above** needs enough open space over the cover to lift it off.
+- **Opening it:** raise the cover 2 mm and pull it straight out towards you, so it needs almost no height. A layer above still has to leave room for a hand, about 4 cm.
 
 ## Grip pads
 

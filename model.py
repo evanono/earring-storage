@@ -294,8 +294,7 @@ def make_tray():
         c -= cyl(GRID_R + GRID_T / 2, 0, 99) - cyl(GRID_R - GRID_T / 2, -1, 100)
         for g in (-GRID_A, GRID_A):
             c -= Rot(0, 0, g) * box(GRID_R, 120, -GRID_T / 2, GRID_T / 2, 0, 99)
-    for cell in c.solids():
-        t -= fillet(cell.edges().group_by(Axis.Z)[0], SCOOP)
+    t -= fillet(c.edges().group_by(Axis.Z)[0], SCOOP)
     for p, q in TONGUES:
         t -= sides(a + .2, FRAME_T - .4, p - .3, q + .3, -1, 1.3)
         t += sides(a + .4, TRAY_WALL - .8, p, q, h - .1, h + 1.6)

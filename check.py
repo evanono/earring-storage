@@ -53,6 +53,8 @@ elif mode == "fixed":       # the fixed tray and its cover: fit with the cap on,
         print(a, {b: round(vol(p[a], p[b]), 2) for b in names[i + 1:]}, flush=True)
     on = lambda k, x, z: round(sum(vol(p[o], Pos(x, 0, z) * p[k]) for o in names if o not in (k, "foot")), 2)
     print("cover lifted with the cap on:", {z: on("double_cover", 0, z) for z in (.5, 2, 5, 15, 40)}, "| pushed sideways (should clash):", {x: on("double_cover", x, .1) for x in (-1, 1)})
+    beside = [Rot(0, 0, q) * p["double_cover"] for q in (90, -90)]
+    print("cover raised 2 and pulled out:", {x: round(on("double_cover", x, 2) + sum(vol(o, Pos(x, 0, 2) * p["double_cover"]) for o in beside), 2) for x in (0, 5, 20, 50, 90)})
     print("drawer below, sliding:", {x: on("double_low", x, .05) for x in (10, 25, 40, 47)}, "| stop:", on("double_low", 53, .05), "| cover touches a cover next to it:", round(vol(p["double_cover"], Rot(0, 0, 90) * p["double_cover"]), 2))
 elif mode == "thread":
     near = cyl(21, SEAT_Z - 3, SEAT_Z + 60)
