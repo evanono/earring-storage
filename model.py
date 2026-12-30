@@ -27,6 +27,9 @@ THREAD_GAP = 0.3        # added to the radius of the female thread
 FOOT_R, FOOT_T = 105.0, 4.0
 GLIDE_R0, GLIDE_R1, GLIDE_H = 85.0, 91.0, 0.8   # ring the housing glides on
 
+PAD_D, PAD_N, PAD_AT = 25.0, 6, 91.3     # stick-on grip pads: size, how many, and distance from the centre
+PAD_LINE, PAD_DEEP = 0.8, 0.4           # circle engraved under the foot round each pad; 0 deep for none
+
 # ---- Housing ----
 R = 100.0
 FLOOR = 2.4
@@ -57,6 +60,17 @@ BUMP_W = 5.5
 GROOVE_W = 5.8          # where the bumps run
 MOUTH_W, MOUTH_L = 4.95, 4.5    # narrow back end: the bumps stop here
 CLICK_W = 5.2           # narrow spot the bumps pass just before the drawer is shut
+
+# ---- Double drawer: two shallow drawers in one quarter, on a frame and a shelf that drop into the housing ----
+LOW_IN, HIGH_IN = 13.2, 10.0    # inside heights; together they can't be more than 23.2
+THIN = 1.4              # drawer floor; it is thicker only over the rail
+SHELF_T = 2.0
+FRAME_T, FRAME_GAP = 1.6, 0.3   # side walls of the frame and shelf, and their gap to the housing
+ARC_T = 1.2             # joins the frame's sides round the hub
+FIN_T, FIN_L, FIN_Y = 3.2, 9.0, 12.0    # pinch handles, and how far each is from the middle, so you never grab both
+
+GRID_R, GRID_A, GRID_T = 66.0, 21.5, 1.4   # necklace grid: a curved wall this far from the centre, and a wall this many
+                        # degrees either side of the middle in front of it, so six cells; GRID_T = 0 for none
 
 # ---- Heights in the housing (z = 0 under its floor) and in the stand ----
 LID_Z = FLOOR + DRAWER_H + TOP_GAP
@@ -116,18 +130,22 @@ def make_foot():
     f = f & lathe([(0, 0), (FOOT_R - .5, 0), (FOOT_R, .5), (FOOT_R, FOOT_T - 1), (FOOT_R - 1, FOOT_T), (0, FOOT_T)])
     f += cyl(GLIDE_R1, FOOT_T - 1, HOUSE_Z) - cyl(GLIDE_R0, 0, 9)
     p = POST_R
+    if PAD_DEEP:
+        for i in range(PAD_N):
+            ring = cyl(PAD_D / 2 + PAD_LINE / 2, -1, PAD_DEEP) - cyl(PAD_D / 2 - PAD_LINE / 2, -2, 9)
+            f -= Rot(0, 0, 360 / PAD_N * i) * Pos(PAD_AT, 0, 0) * ring
     f += lathe([(0, 0), (p, 0), (p + 2, FOOT_T), (p, FOOT_T + 2), (p, SEAT_Z - .5), (p - .5, SEAT_Z), (0, SEAT_Z)])
     return f + Pos(0, 0, SEAT_Z) * male()
 
 
-def make_rail():
+def make_rail(floor=FLOOR):
     """The rail along +X, and the cut that frees its springy end from the floor."""
     w, t, x0, x1 = RAIL_W, TIP_X, PRONG_X0, TIP_X
     b = BUMP_W - w
-    rail = slab(mirrored([(HUB_R - 2, w), (t - 3.4 - b / 1.73, w), (t - 3.4, w + b), (t - 2.4, w + b), (t, w - .8)]), 0, FLOOR + RAIL_H)
+    rail = slab(mirrored([(HUB_R - 2, w), (t - 3.4 - b / 1.73, w), (t - 3.4, w + b), (t - 2.4, w + b), (t, w - .8)]), 0, floor + RAIL_H)
     gap = box(x0, x1 + 1, -(w - PRONG_T), w - PRONG_T, -1, 9)
     gap += Pos(x0, 0, 0) * cyl(w - PRONG_T, -1, 9)
-    cut = box(x0, x1 + 1.6, -w - 2.2, w + 2.2, -1, FLOOR)
+    cut = box(x0, x1 + 1.6, -w - 2.2, w + 2.2, -1, floor)
     return rail, gap, cut
 
 def make_housing():
@@ -182,11 +200,93 @@ def make_drawer(split=SPLIT_T):
                                                  (w, DRAWER_H - h), (w, DRAWER_H - 3), (w + 3, DRAWER_H + 1), close=True))
     n = extrude(n, 40)
     d -= fillet(n.edges().filter_by(Axis.X).group_by(Axis.Z)[0], 9.0)
-    m, g, c, x, t = MOUTH_W, GROOVE_W, CLICK_W, BACK_X, TIP_X - 2.9
+    return d - make_groove()
+
+def make_groove(x=BACK_X):
+    """What the rail runs in, for a drawer whose back is at x."""
+    m, g, c, t = MOUTH_W, GROOVE_W, CLICK_W, TIP_X - 2.9
     groove = [(x - 1, m + .8), (x + .8, m), (x + MOUTH_L - 1, m), (x + MOUTH_L - 1 + (g - m) / 1.73, g),
               (t - 5.0, g), (t - 3.2, c), (t - 2.6, c), (t - 1.2, g), (t + 5, g)]
-    return d - slab(mirrored(groove), -1, GROOVE_H)
+    return slab(mirrored(groove), -1, GROOVE_H)
 
+
+LOW_H, HIGH_H = THIN + LOW_IN, THIN + HIGH_IN
+SHELF_Z = LOW_H + TOP_GAP               # above the housing's floor
+HIGH_Z = SHELF_Z + SHELF_T
+assert HIGH_Z + HIGH_H + TOP_GAP <= LID_Z - FLOOR + .001, "the two drawers are too high for the housing"
+LOW_BACK = HUB_R + FRAME_GAP + ARC_T + 0.6
+TONGUES = ((34, 44), (76, 86))          # along the frame's sides: they lock the shelf to the frame
+
+def sides(inset, t, r0, r1, z0, z1):
+    """Two walls along the sides of the quarter, `inset` from the 45 degree lines."""
+    w = box(r0, r1, inset, inset + t, z0, z1)
+    return Rot(0, 0, -45) * w + Rot(0, 0, 45) * mirror(w, Plane.XZ)
+
+def make_frame():
+    """Stands on the housing's floor and carries the shelf. z = 0 under it."""
+    a = DIV / 2 + FRAME_GAP
+    r0 = HUB_R + FRAME_GAP
+    f = sides(a, FRAME_T, 15, 120, 0, SHELF_Z) & (cyl(FRONT_R, -1, 99) - cyl(r0, -2, 100))
+    arc = cyl(r0 + ARC_T, 0, SHELF_Z) - cyl(r0, -1, 99)
+    f += arc & slab(mirrored([(0, -a * sqrt(2)), (200, 200 - a * sqrt(2))]), 0, SHELF_Z)
+    f -= box(0, 40, -RAIL_W - .8, RAIL_W + .8, -1, RAIL_H + .8)
+    for p, q in TONGUES:
+        f += sides(a + .4, FRAME_T - .8, p, q, SHELF_Z - .1, SHELF_Z + 1.0)
+    return f
+
+def make_shelf():
+    """The upper drawer's floor, rail and sides. z = 0 under it."""
+    a = DIV / 2 + FRAME_GAP
+    top = LID_Z - FLOOR - SHELF_Z - .3
+    k = a * sqrt(2)
+    s = slab(mirrored([(k, 0), (200, 200 - k)])[:-1], 0, SHELF_T)
+    s += sides(a, FRAME_T, 15, 120, 0, top)
+    rail, gap, cut = make_rail(SHELF_T)
+    s = s - cut + (rail - gap)
+    s -= gap
+    s = s & (cyl(FRONT_R, -1, 99) - cyl(HUB_R + FRAME_GAP, -2, 100))
+    for p, q in TONGUES:
+        s -= sides(a + .2, FRAME_T - .4, p - .3, q + .3, -1, 1.3)
+    return s
+
+def make_slim(inside, back, fin_y, symbol=None, grid=0):
+    """A shallow drawer for the double set: its floor is thick only over the rail, where the splitter stands."""
+    side = DIV / 2 + FRAME_GAP + FRAME_T + SIDE_GAP
+    h = THIN + inside
+    d = quarter(side, back, FRONT_R, 0, h, 2.5)
+    half = quarter(side + D_WALL, back + D_WALL, FRONT_R - D_FRONT, THIN, h + 5, 4.0) & box(0, 200, SPLIT_T / 2, 200, 0, 99)
+    half = fillet(half.edges().filter_by(Axis.Z).filter_by(lambda e: abs(e.center().Y - SPLIT_T / 2) < .01), 3.0)
+    w, z = GROOVE_W + 1.4, GROOVE_H + 1.0
+    half -= extrude(Plane.YZ * make_face(Polyline((-1, 0), (w + z, 0), (w, z), (-1, z), close=True)), 200)
+    half += mirror(half, Plane.XZ)
+    d -= half
+    if grid:
+        g = cyl(GRID_R + grid / 2, THIN, h) - cyl(GRID_R - grid / 2, 0, 99)
+        for a in (-GRID_A, GRID_A):
+            g += Rot(0, 0, a) * box(GRID_R, 120, -grid / 2, grid / 2, THIN, h)
+        d += g & half
+    x = sqrt(FRONT_R**2 - fin_y**2)
+    fin = box(x - D_FRONT + .4, x + FIN_L, fin_y - FIN_T / 2, fin_y + FIN_T / 2, 0, h)
+    fin = fillet(fin.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 1.5)
+    d += fin
+    d -= make_groove(back)
+    return engrave(d, symbol, h / 2) if symbol else d
+
+def make_double():
+    """The four parts, each in its place above the housing's floor."""
+    return {"double_frame": make_frame(), "double_shelf": Pos(0, 0, SHELF_Z) * make_shelf(),
+            "double_low": make_slim(LOW_IN, LOW_BACK, -FIN_Y, "small_ring"),
+            "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, FIN_Y, "small_necklace", GRID_T)}
+
+
+def small_ring():
+    """A ring with a stone, about 6 x 9 mm."""
+    return Pos(0, -1.2) * (Circle(3.2) - Circle(2.0)) + Pos(0, 2.8) * Rot(0, 0, 45) * Rectangle(2.4, 2.4)
+
+def small_necklace():
+    """A chain with a drop, about 9 x 8 mm."""
+    c = trace(Spline(*[(4.0 * cos(pi * (1 + i / 12)), 3.4 + 4.6 * sin(pi * (1 + i / 12))) for i in range(13)]), line_width=1.1)
+    return c + Pos(0, -2.4) * Circle(1.4)
 
 def necklace():
     """A beaded chain with a drop pendant, about 21 x 21 mm. Every line is at least 1.2 wide, so it prints clearly."""
@@ -196,13 +296,13 @@ def necklace():
     y, r = -7.7, 2.7        # the drop: a circle, and a tip that touches the chain
     return s + Pos(0, y) * Circle(r) + make_face(Polyline((0, -3.6), (-r * .87, y + r * .5), (r * .87, y + r * .5), close=True))
 
-SYMBOLS = {"necklace": necklace}
+SYMBOLS = {"necklace": necklace, "small_ring": small_ring, "small_necklace": small_necklace}
 
-def engrave(drawer, label):
+def engrave(drawer, label, z=DRAWER_H / 2):
     """The label on the front, the same depth all the way round the curve. Symbols go left of the finger notch."""
     symbol = label in SYMBOLS
     t = SYMBOLS[label]() if symbol else Text(label, font_size=LABEL_SIZE, font_style=FontStyle.BOLD, align=(Align.CENTER, Align.CENTER))
-    t = extrude(Plane((FRONT_R + 1, 0, DRAWER_H / 2 if symbol else LABEL_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * t, -6)
+    t = extrude(Plane((FRONT_R + 1, 0, z if symbol else LABEL_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * t, -6)
     t = Rot(0, 0, -SYMBOL_ANGLE if symbol else 0) * t
     return drawer - (t - cyl(FRONT_R - LABEL_DEEP, -1, 40))
 
@@ -250,7 +350,7 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)

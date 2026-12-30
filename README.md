@@ -9,7 +9,8 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Tested with a real print:** the screw joint, the turning, and the drawer's click and stop.
 - **Changed after that test:** the slider could be lifted off its rail too easily, so the rail is now 2.6 mm high instead of 1.8.
 - **Tested again with a new rail and slider:** the taller rail works well.
-- **Next:** the housing and one drawer. The large parts are not printed yet.
+- **Printed:** the housing.
+- **Next:** one double drawer (below), which is designed but not printed yet.
 
 ## Layer 1
 
@@ -17,6 +18,30 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Drawers:** 25 mm deep inside, with a splitter down the middle, so there are eight compartments. The splitter dips to 5 mm above the floor behind the finger notch. They click shut, stop after 52 mm and come right out with a firm pull.
 - **Turning:** the housing turns on a smooth 24 mm collar. The next part screws down onto the end of the collar, 0.5 mm above the housing, so tightening it can't clamp the housing.
 - **Lid:** the top is a shallow tray with a 2 mm rim.
+
+## Double drawer
+
+![Double drawer](preview_double.png)
+
+Two shallow drawers in place of one tall one. They drop into the housing as it is, so it needs no reprint, and each quarter can have either kind.
+
+- **Lower drawer, for rings:** 13.2 mm deep inside, two compartments. It opens 50 mm.
+- **Upper drawer, for necklaces:** 10 mm deep inside, with a grid of six cells so chains don't tangle. It opens 52 mm.
+- **Frame and shelf:** the frame stands on the housing's floor and the shelf locks onto it. The shelf has the same rail as the housing.
+- **Handles:** a small fin on each front to pinch, set apart so you don't grab both.
+
+To fit it, put a strip of thin double-sided tape on the outside of the frame's two side walls and lower it in. Tape the shelf's sides too, then press it onto the frame. Slide in the drawers. The upper drawer needs the lid on, or it can tip when it is open.
+
+| File in `print/` | Copies for each quarter |
+|---|---|
+| `double_frame.stl` | 1, with a brim |
+| `double_shelf.stl` | 1 |
+| `double_low.stl` | 1 |
+| `double_high.stl` | 1 |
+
+## Grip pads
+
+Six stick-on pads, 25 mm round, go under the foot where each arm meets the outer ring. `foot.stl` has a shallow circle engraved round each place.
 
 ## Printing
 
@@ -96,6 +121,7 @@ It helps to say which printer and filament you have, and to send photos of anyth
 - `fit`: every number is 0.
 - `slide`: 0 for "shut" and "sliding", and above 0 only around the click and the stop.
 - `thread`: 0 for "screwed down" and "unscrewing", and above 0 where it says "should clash".
+- `double`: like `fit` and `slide`, for the double drawer.
 - `mesh`: every file is watertight. The steep overhangs it lists for the current design print without supports; look into any new ones.
 
 **Take care with**
@@ -119,6 +145,8 @@ uv run python model.py drawer_0             # rebuild one file only
 uv run python check.py fit                  # clashes should be 0
 uv run python check.py slide                # drawer against rail: only the click and the stop should touch
 uv run python check.py thread               # the screw joint
+uv run python check.py double               # double drawer: fit, click and stop
+uv run python check.py render_double preview_double.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture
 ```
@@ -133,6 +161,9 @@ uv run python check.py render preview.png   # update the picture
 | You want other labels, for example 4 or A | `LABELS`; symbols are drawn in `SYMBOLS` |
 | You want deeper drawers | `DRAWER_H` |
 | You want drawers without a splitter | `SPLIT_T = 0` |
+| You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
+| You want bigger or no necklace cells | `GRID_R`, `GRID_A`; `GRID_T = 0` for none |
+| Your grip pads are another size | `PAD_D` (the ring is 27 mm wide), or `PAD_DEEP = 0` for no marks |
 | Small things slip past the splitter at the front | `DIP_Z` (higher leaves less room for a finger) |
 
 ## Credit and license
