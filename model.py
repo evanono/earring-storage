@@ -72,6 +72,12 @@ FIN_T, FIN_L, FIN_Y = 3.2, 9.0, 12.0    # pinch handles, and how far each is fro
 GRID_R, GRID_A, GRID_T = 66.0, 21.5, 1.4   # necklace grid: a curved wall this far from the centre, and a wall this many
                         # degrees either side of the middle in front of it, so six cells; GRID_T = 0 for none
 
+# ---- Fixed tray: instead of the shelf and upper drawer. It stays put under a cover that lifts off its quarter ----
+TRAY_FLOOR, TRAY_WALL = 1.6, 2.0
+SCOOP = 3.0             # rounding at the bottom of the cells, so chains can be swept out
+COVER_IN = HUB_R + 0.5  # inside edge of the cover: clear of the cap, so the cap can stay on
+TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the cover by
+
 # ---- Heights in the housing (z = 0 under its floor) and in the stand ----
 LID_Z = FLOOR + DRAWER_H + TOP_GAP
 HUB_H = LID_Z + LID_T + 0.4
@@ -279,6 +285,41 @@ def make_double():
             "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, FIN_Y, "small_necklace", GRID_T)}
 
 
+def make_tray():
+    """Fixed upper tray, on the same frame as the shelf. z = 0 under it."""
+    a, h = DIV / 2 + FRAME_GAP, LID_Z - FLOOR - SHELF_Z - .2
+    t = quarter(a, BACK_X, FRONT_R, 0, h, 2.5)
+    c = quarter(a + TRAY_WALL, BACK_X + TRAY_WALL, FRONT_R - D_FRONT, TRAY_FLOOR, h + 5, 4.0) - box(0, 200, -SPLIT_T / 2, SPLIT_T / 2, 0, 99)
+    if GRID_T:
+        c -= cyl(GRID_R + GRID_T / 2, 0, 99) - cyl(GRID_R - GRID_T / 2, -1, 100)
+        for g in (-GRID_A, GRID_A):
+            c -= Rot(0, 0, g) * box(GRID_R, 120, -GRID_T / 2, GRID_T / 2, 0, 99)
+    for cell in c.solids():
+        t -= fillet(cell.edges().group_by(Axis.Z)[0], SCOOP)
+    for p, q in TONGUES:
+        t -= sides(a + .2, FRAME_T - .4, p - .3, q + .3, -1, 1.3)
+        t += sides(a + .4, TRAY_WALL - .8, p, q, h - .1, h + 1.6)
+    return engrave(t, "small_necklace", h / 2)
+
+def make_cover():
+    """Lifts off one quarter. z = 0 at its underside, level with the top of the housing's walls."""
+    a, k = DIV / 2 + FRAME_GAP, .15 * sqrt(2)
+    wedge = slab([(k, 0), (200, 200 - k), (200, k - 200)], 0, LID_T + RIM_H)
+    c = make_lid() & wedge
+    c -= cyl(COVER_IN, -1, 99)
+    c += box(R - 4, R + TAB_L, -TAB_W / 2, TAB_W / 2, 0, LID_T) - cyl(R - 2, -1, 99)
+    c = fillet(c.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 4.0)
+    for p, q in TONGUES:
+        c -= sides(a + .2, TRAY_WALL - .4, p - .4, q + .4, -1, 1.8)
+    return c
+
+def make_fixed():
+    """The fixed-tray version, each part in its place above the housing's floor."""
+    d = make_double()
+    return {"double_frame": d["double_frame"], "double_low": d["double_low"],
+            "double_tray": Pos(0, 0, SHELF_Z) * make_tray(), "double_cover": Pos(0, 0, LID_Z - FLOOR) * make_cover()}
+
+
 def small_ring():
     """A ring with a stone, about 6 x 9 mm."""
     return Pos(0, -1.2) * (Circle(3.2) - Circle(2.0)) + Pos(0, 2.8) * Rot(0, 0, 45) * Rectangle(2.4, 2.4)
@@ -350,7 +391,7 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)

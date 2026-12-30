@@ -1,4 +1,4 @@
-"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE"""
+"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE"""
 import sys
 from math import degrees
 from model import *
@@ -46,6 +46,14 @@ elif mode == "double":      # the double drawer in one quarter: fit, then both d
         rest = [p[o] & box(0, 170, -99, 99, -9, 99) for o in names if o != k]
         at = lambda s, up=0.05: round(sum(vol(o, Pos(s, 0, up) * p[k]) for o in rest), 2)
         print(k, "click:", {s: at(s) for s in (1, 2, 3, 4, 5)}, "| sliding:", {s: at(s) for s in (10, 25, 40, 47)}, "| stop:", {s: at(s) for s in (49, 50, 51, 52, 53, 54, 55, 58)}, "| stop lifted:", at(54, TOP_GAP - .02), flush=True)
+elif mode == "fixed":       # the fixed tray and its cover: fit with the cap on, lifting the cover off, and the drawer below
+    p = {"foot": Pos(0, 0, -HOUSE_Z) * make_foot(), "housing": make_housing(), "cap": Pos(0, 0, SEAT_Z - HOUSE_Z) * make_cap(), **{k: Pos(0, 0, FLOOR) * v for k, v in make_fixed().items()}}
+    names = list(p)
+    for i, a in enumerate(names):
+        print(a, {b: round(vol(p[a], p[b]), 2) for b in names[i + 1:]}, flush=True)
+    on = lambda k, x, z: round(sum(vol(p[o], Pos(x, 0, z) * p[k]) for o in names if o not in (k, "foot")), 2)
+    print("cover lifted with the cap on:", {z: on("double_cover", 0, z) for z in (.5, 2, 5, 15, 40)}, "| pushed sideways (should clash):", {x: on("double_cover", x, .1) for x in (-1, 1)})
+    print("drawer below, sliding:", {x: on("double_low", x, .05) for x in (10, 25, 40, 47)}, "| stop:", on("double_low", 53, .05), "| cover touches a cover next to it:", round(vol(p["double_cover"], Rot(0, 0, 90) * p["double_cover"]), 2))
 elif mode == "thread":
     near = cyl(21, SEAT_Z - 3, SEAT_Z + 60)
     f, c = make_foot() & near, Pos(0, 0, SEAT_Z) * make_cap()
@@ -59,13 +67,14 @@ elif mode == "mesh":
         z = m.triangles_center[:, 2]
         over = (n[:, 2] < -0.75) & (z > 0.15)
         print(f"{f.stem:12s} watertight {m.is_watertight} bed contact {a[(n[:,2]<-.99)&(z<.05)].sum():6.0f} mm2  steep overhang {a[over].sum():5.0f} mm2 at z {sorted(set(z[over].round(1).tolist()))[:10]}")
-elif mode == "render_double":
+elif mode in ("render_double", "render_fixed"):
     import pyvista as pv
     def mesh(p):
         v, t = p.tessellate(0.05, 0.2)
         return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
-    d = make_double()
-    col = {"housing": "#e4e4e0", "lid": "#e4e4e0", "double_frame": "#5b8fc4", "double_shelf": "#5b8fc4", "double_low": "#e8c468", "double_high": "#d98f8f"}
+    fixed = mode == "render_fixed"
+    d = make_fixed() if fixed else make_double()
+    col = {"housing": "#e4e4e0", "lid": "#e4e4e0", "double_frame": "#5b8fc4", "double_shelf": "#5b8fc4", "double_low": "#e8c468", "double_high": "#d98f8f", "double_tray": "#d98f8f", "double_cover": "#e4e4e0", "cap": "#33507a", "foot": "#33507a"}
     house, lid = mesh(make_housing()), mesh(Pos(0, 0, LID_Z) * make_lid())
     def parts(low, high, up=(0, 0, 0, 0)):
         m = {"double_frame": (0, up[0]), "double_shelf": (0, up[1]), "double_low": (low, up[2]), "double_high": (high, up[3])}
@@ -79,6 +88,15 @@ elif mode == "render_double":
             pl.add_mesh(m, color=col[k]); pl.add_mesh(m.extract_feature_edges(35), color="#10243a", line_width=1.2)
         pl.camera_position = [tuple(700 * a + b for a, b in zip(cam, focus)), focus, (0, 0, 1)]
         pl.camera.zoom(zoom)
+    if fixed:
+        ends = {"foot": mesh(Pos(0, 0, -HOUSE_Z) * make_foot()), "cap": mesh(Pos(0, 0, SEAT_Z - HOUSE_Z) * make_cap())}
+        def show(low, *up):
+            return {"housing": house, **{k: mesh(Pos(low if k == "double_low" else 0, 0, FLOOR + z) * d[k]) for k, z in zip(("double_frame", "double_low", "double_tray", "double_cover"), up)}}
+        view(0, 0, {**ends, **show(0, 0, 0, 0, 0)}, (.9, .3, .5), (10, 0, 20), 1.6)
+        view(0, 1, {**ends, **show(48, 0, 0, 0, 60)}, (.8, .3, .7), (30, 0, 35), 1.4)
+        view(1, 0, show(0, 30, 62, 95, 135), (.8, .3, .4), (40, 0, 75), 1.4)
+        view(1, 1, show(0, 0, 0, 0, 0), (0, -1, 0), (60, 0, 17), 4.2, clip="-y")
+        pl.screenshot(sys.argv[2]); sys.exit()
     view(0, 0, {**parts(0, 0), "lid": lid}, (.9, .3, .35), (20, 0, 15), 1.8)
     view(0, 1, parts(48, 25), (.7, .35, .8), (30, 0, 15), 1.7)
     view(1, 0, parts(0, 0, (30, 65, 100, 135)), (.8, .3, .4), (40, 0, 75), 1.4)

@@ -39,6 +39,17 @@ To fit it, put a strip of thin double-sided tape on the outside of the frame's t
 | `double_low.stl` | 1 |
 | `double_high.stl` | 1 |
 
+### Fixed tray instead of the upper drawer
+
+![Fixed tray](preview_fixed.png)
+
+The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Designed, not printed yet.
+
+- **Tray:** 12.4 mm deep inside, with the same six cells and a flat floor with rounded edges.
+- **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
+- **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
+- **A layer above** needs enough open space over the cover to lift it off.
+
 ## Grip pads
 
 Six stick-on pads, 25 mm round, go under the foot where each arm meets the outer ring. `foot.stl` has a shallow circle engraved round each place.
@@ -122,6 +133,7 @@ It helps to say which printer and filament you have, and to send photos of anyth
 - `slide`: 0 for "shut" and "sliding", and above 0 only around the click and the stop.
 - `thread`: 0 for "screwed down" and "unscrewing", and above 0 where it says "should clash".
 - `double`: like `fit` and `slide`, for the double drawer.
+- `fixed`: 0 everywhere except "pushed sideways" and the stop.
 - `mesh`: every file is watertight. The steep overhangs it lists for the current design print without supports; look into any new ones.
 
 **Take care with**
@@ -147,6 +159,8 @@ uv run python check.py slide                # drawer against rail: only the clic
 uv run python check.py thread               # the screw joint
 uv run python check.py double               # double drawer: fit, click and stop
 uv run python check.py render_double preview_double.png
+uv run python check.py fixed                # fixed tray: fit, and lifting the cover
+uv run python check.py render_fixed preview_fixed.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture
 ```
