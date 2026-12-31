@@ -11,7 +11,8 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Tested again with a new rail and slider:** the taller rail works well.
 - **Printed:** the housing.
 - **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
-- **Printing now:** the foot.
+- **Printed:** the foot. It is in place.
+- **Designed, not printed yet:** the first earring layer.
 - **Next:** the other quarters, and the covers in transparent filament. The list under [Printing](#printing) has every part, with times.
 
 ## Layer 1
@@ -71,6 +72,15 @@ Upper layers will make the stand tall, so the foot has six wells, 5 mm deep, for
 
 With three upper layers and no jewellery, the estimated sideways push at the top that tips it goes from about 220 g to about 310 g.
 
+## First earring layer
+
+![First earring layer](preview_layer.png)
+
+- **Column:** `column_1.stl` screws onto the foot's post in place of the cap. It stays still.
+- **Wheel:** `wheel_1.stl` drops over the top of the column and turns on it. It has 72 notches round the rim and 7 on each of its six arms, for earring hooks and stud posts. The cap screws on above it.
+- **Room:** earrings up to 5 cm hang with about 4 cm under them for a hand. `COLUMN_H` changes that.
+- **Test first:** `TEST_notches.stl` has notches of 2.0, 2.6 and 3.2 mm. The wheel has 2.6 mm (`SLOT_W`).
+
 ## Grip pads
 
 Six stick-on pads, 25 mm round, go under the foot where each arm meets the outer ring. `foot.stl` has a shallow circle engraved round each place.
@@ -79,24 +89,27 @@ Six stick-on pads, 25 mm round, go under the foot where each arm meets the outer
 
 Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The files are already the right way up.
 
-**Still to print.** The foot's time comes from the printer. The other times are estimates, scaled to match it and earlier Bambu Studio figures, so expect them to be up to about 20% out.
+**Still to print.** These times are estimates, scaled to match the printer's own figure for the foot and earlier Bambu Studio figures, so expect them to be up to about 20% out.
 
 | File in `print/` | Copies | Time each | Filament each | Notes |
 |---|---|---|---|---|
-| `foot.stl` | 1 | **3 h 9 min** | about 110 g | Printing now. 5 walls make a stronger post |
 | `double_frame.stl` | 2 | about 25 min | about 5 g | White, with a brim |
 | `double_low.stl` | 2 | about 55 min | about 25 g | Pink ring drawer |
 | `double_tray.stl` | 2 | about 1 h 10 min | about 29 g | Baby blue necklace tray |
 | `drawer.stl` | 1 | about 1 h 20 min | about 40 g | Latte brown tall drawer |
 | `double_cover.stl` | 3 | about 40 min | about 17 g | Clear |
 | `tall_cover.stl` | 1 | about 40 min | about 17 g | Clear, glued on |
+| `TEST_notches.stl` | 1 | about 25 min | about 3 g | Print before the wheel |
+| `column_1.stl` | 1 | about 1 h 10 min | about 32 g | 5 walls and a 5 mm brim |
+| `wheel_1.stl` | 1 | about 2 h 5 min | about 26 g | |
 
-After the foot, that is about 9 hours and 230 g in total.
+The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 3 h 40 min and 60 g.
 
 **Already printed:**
 
 | File in `print/` | Copies | Time each | Filament each |
 |---|---|---|---|
+| `foot.stl` | 1 | 3 h 9 min | about 110 g |
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl`, `double_low.stl`, `double_tray.stl` | 1 of each | see above | see above |
@@ -165,6 +178,7 @@ It helps to say which printer and filament you have, and to send photos of anyth
 - `double`: like `fit` and `slide`, for the double drawer.
 - `fixed`: 0 everywhere except "pushed sideways" and the stop.
 - `whole`: every number is 0.
+- `layer`: every overlap is 0; the last line gives the room under the earrings.
 - `mesh`: every file is watertight. The steep overhangs it lists for the current design print without supports; look into any new ones.
 
 **Take care with**
@@ -193,6 +207,7 @@ uv run python check.py render_double preview_double.png
 uv run python check.py fixed                # fixed tray: fit, and lifting the cover
 uv run python check.py render_fixed preview_fixed.png
 uv run python check.py whole                # three double quarters and a tall one
+uv run python check.py layer                # the first earring layer
 uv run python check.py render_whole preview_whole.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture
@@ -210,6 +225,8 @@ uv run python check.py render preview.png   # update the picture
 | You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
 | You want bigger or no necklace cells | `NECK_R`, `NECK_A`; `GRID_T = 0` for none |
 | You want other ring compartments, in the low and tall drawers | `RING_R` |
+| You want more room under the earrings | `COLUMN_H` |
+| Earring hooks are tight or loose in the notches | `SLOT_W`, `SLOT_DEEP` |
 | Your grip pads are another size | `PAD_D` (the ring is 27 mm wide), or `PAD_DEEP = 0` for no marks |
 
 ## Credit and license

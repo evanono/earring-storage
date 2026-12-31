@@ -1,4 +1,4 @@
-"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | whole | render_whole FILE"""
+"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | whole | render_whole FILE | layer"""
 import sys
 from math import degrees
 from model import *
@@ -63,6 +63,15 @@ elif mode == "whole":       # three double quarters and a tall one: total overla
     print({f"{a[0]} {a[1]}": round(sum(vol(w[a], w[b]) for b in w if b != a and near(a, b)), 2) for a in w if a[0] not in ("foot", "housing", "cap")})
     out = Rot(0, 0, 270) * Pos(TRAVEL - 1, 0, 0) * Rot(0, 0, 90) * w["drawer", 3]
     print("tall drawer open:", round(sum(vol(out, w[b]) for b in w if b != ("drawer", 3)), 2))
+elif mode == "layer":       # the first earring layer on the stand
+    w, ledge = make_whole(), SEAT_Z + COLUMN_H
+    c, h = Pos(0, 0, SEAT_Z) * make_column(), Pos(0, 0, ledge) * make_wheel()
+    cap, foot = Pos(0, 0, ledge + WHEEL_H + SPIN_GAP) * make_cap(), w["foot", 0]
+    print("column:", {f"{k} {i}": round(vol(c, v), 2) for (k, i), v in w.items() if k in ("foot", "housing", "double_cover", "tall_cover")}, "| wheel:", round(vol(c, h), 2), "| cap:", round(vol(cap, c) + vol(cap, h), 2))
+    print("column unscrewing:", {a: round(vol(foot, Pos(0, 0, PITCH * a / 360) * Rot(0, 0, a) * c), 3) for a in (90, 360, 900)}, "| wheel turned:", {a: round(vol(c, Rot(0, 0, a) * h), 3) for a in (7, 20)})
+    print("cover raised 2 and pulled out under the column:", {x: round(vol(c, Pos(x, 0, 2) * w["double_cover", 0]), 2) for x in (0, 3, 10, 30)})
+    top = max(v.bounding_box().max.Z for (k, i), v in w.items() if "cover" in k)
+    print(f"notches hold at z {ledge + WHEEL_H - SLOT_DEEP:.1f}, covers end at {top:.1f}: 50 mm earrings leave {ledge + WHEEL_H - SLOT_DEEP - 50 - top:.0f} mm for a hand; total height {ledge + WHEEL_H + SPIN_GAP + 28:.0f}")
 elif mode == "render_whole":
     import pyvista as pv
     def mesh(p):

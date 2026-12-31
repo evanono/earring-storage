@@ -6,7 +6,7 @@ Remix of "Rotating stand for earrings, rings and small necklaces" by Habitaritus
 The housing turns on a smooth collar on the post. What comes next screws down onto the END of that
 collar, so the screw joint is tight while the housing underneath stays free.
 """
-from math import cos, pi, radians, sin, sqrt
+from math import cos, pi, radians, sin, sqrt, tan
 import sys
 from pathlib import Path
 from build123d import *
@@ -84,6 +84,14 @@ COVER_LEAD = 0.8        # slope under the edges that guides it into place
 COVER_IN = HUB_R + 0.5  # inside edge of the cover's full thickness: clear of the cap, so the cap can stay on
 LIP_R, LIP_T = 19.5, 1.8        # small lip from there in under the cap: it closes the gap at the hub
 TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the cover by
+
+# ---- Earring layer: a column on the post, and a wheel that turns on top of it ----
+COLUMN_H = 87.3         # from the end of the post to the ledge the wheel rests on; more gives more room under the earrings
+WHEEL_R, WHEEL_H, WHEEL_RIM = 92.0, 8.0, 3.4    # outside, height, and thickness of the rim
+WHEEL_HUB = 19.0        # radius of the hub; the ledge under it is a little wider
+WHEEL_ARMS, WHEEL_ARM_W = 6, 3.8
+SLOT_W, SLOT_DEEP, SLOT_N = 2.6, 4.0, 72        # notches for hooks and stud posts, and how many round the rim
+ARM_SLOTS = (33, 40, 47, 54, 61, 68, 75)        # notches along each arm, this far from the centre
 
 # ---- Heights in the housing (z = 0 under its floor) and in the stand ----
 LID_Z = FLOOR + DRAWER_H + TOP_GAP
@@ -378,6 +386,40 @@ def make_cap():
     return c - female()
 
 
+def make_column(h=COLUMN_H):
+    """Screws onto the post in place of the cap. z = 0 where it sits; its top is the same collar and thread, for the next part."""
+    p, f, top = POST_R, FLANGE_R, h + WHEEL_H + SPIN_GAP
+    c = lathe([(0, 0), (f - .6, 0), (f, .6), (f, 3), (p, f - p + 3), (p, h - 26), (p + 1, h - 16), (p + 4, h - 7), (f, h - 1), (f, h),
+               (p, h), (p, top - .5), (p - .5, top), (0, top)])
+    return c - female() + Pos(0, 0, top) * male()
+
+def make_wheel():
+    """Turns on the column's collar. z = 0 at its underside, on the ledge."""
+    r, h, e = WHEEL_R, WHEEL_H, .5
+    ring = lambda a, b: lathe([(a + e, 0), (b - e, 0), (b, e), (b, h - e), (b - e, h), (a + e, h), (a, h - e), (a, e)])
+    w = ring(r - WHEEL_RIM, r) + ring(POST_R + BORE_GAP, WHEEL_HUB)
+    slot = lambda x0, x1: box(x0, x1, -SLOT_W / 2, SLOT_W / 2, h - SLOT_DEEP, h + 1)
+    arm = box(WHEEL_HUB - 1.5, r - WHEEL_RIM + 1, -WHEEL_ARM_W / 2, WHEEL_ARM_W / 2, 0, h)
+    for x in ARM_SLOTS:
+        arm -= box(x - SLOT_W / 2, x + SLOT_W / 2, -9, 9, h - SLOT_DEEP, h + 1)
+    for i in range(SLOT_N):
+        w -= Rot(0, 0, 360 / SLOT_N * (i + .5)) * slot(r - WHEEL_RIM - 1, r + 1)
+    for i in range(WHEEL_ARMS):
+        w += Rot(0, 0, 360 / WHEEL_ARMS * i) * arm
+    return w
+
+def make_slot_test():
+    """A piece of the rim and an arm. From the end without the arm: three notches each of 2.0, 2.6 and 3.2 mm."""
+    a, h = 360 / SLOT_N, WHEEL_H
+    t = (cyl(WHEEL_R, 0, h) - cyl(WHEEL_R - WHEEL_RIM, -1, h + 1)) & slab([(0, 0), (200, -200 * tan(radians(a * 5))), (200, 200 * tan(radians(a * 5)))], 0, h)
+    for i, w in enumerate((2.0,) * 3 + (2.6,) * 3 + (3.2,) * 3):
+        t -= Rot(0, 0, a * (i - 4)) * box(80, 99, -w / 2, w / 2, h - SLOT_DEEP, h + 1)
+    arm = box(64, WHEEL_R - WHEEL_RIM + 1, -WHEEL_ARM_W / 2, WHEEL_ARM_W / 2, 0, h)
+    for x, w in ((68, 2.0), (75, 2.6), (82, 3.2)):
+        arm -= box(x - w / 2, x + w / 2, -9, 9, h - SLOT_DEEP, h + 1)
+    return t + Rot(0, 0, a * 4.5) * arm
+
+
 def make_tests():
     """Small pieces that check every fit: collar, thread, rail, click and stop."""
     h, w = 8.0, 14.5        # a low drawer in a narrow housing, with a roof where the lid would be
@@ -388,7 +430,7 @@ def make_tests():
     draw = make_plain_drawer() & box(0, R, -11, 11, -1, h)
     draw += box(BACK_X + 1, FRONT_R - 1, -11, 11, GROOVE_H + .5, h) + box(FRONT_R - 2, FRONT_R + 14, -8, 8, 0, h)
     post = make_foot() & cyl(POST_R, SEAT_Z - 14, SEAT_Z + 50)
-    return {"TEST_rail": house, "TEST_slider": draw, "TEST_post": post}
+    return {"TEST_rail": house, "TEST_slider": draw, "TEST_post": post, "TEST_notches": make_slot_test()}
 
 
 def drop(p):
@@ -412,11 +454,11 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_cover": make_tall_cover()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_cover": make_tall_cover(), "column_1": make_column(), "wheel_1": make_wheel()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)
-        fine = k in ("foot", "cap", "TEST_post")        # a coarser mesh leaves little steps on the threads
+        fine = k in ("foot", "cap", "TEST_post", "column_1")        # a coarser mesh leaves little steps on the threads
         export_stl(v, str(OUT / f"{k}.stl"), tolerance=0.002 if fine else 0.02, angular_tolerance=0.1 if fine else 0.15)
         s = v.bounding_box().size
         print(f"{k:12s} {s.X:6.1f} x {s.Y:6.1f} x {s.Z:5.1f}  {v.volume / 1000:6.1f} cm3  solids {len(v.solids())}")
