@@ -12,7 +12,8 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Printed:** the housing.
 - **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
 - **Printed:** the foot. It is in place.
-- **Designed, not printed yet:** the first earring layer.
+- **Tested with real prints:** the space under the first earring wheel, with a test column. 10 cm feels right, so the final column has that height. It is not printed yet.
+- **Being decided:** how the covers and the upper drawers work. Wait with the tall drawer, the necklace trays and the covers until then.
 - **Next:** the other quarters, and the covers in transparent filament. The list under [Printing](#printing) has every part, with times.
 
 ## Layer 1
@@ -76,10 +77,10 @@ With three upper layers and no jewellery, the estimated sideways push at the top
 
 ![First earring layer](preview_layer.png)
 
-- **Column:** `column_1.stl` screws onto the foot's post in place of the cap. It stays still.
+- **Column:** `column_1_100mm.stl` screws onto the foot's post in place of the cap. It stays still.
 - **Wheel:** `wheel_1.stl` drops over the top of the column and turns on it. It has 72 notches round the rim and 7 on each of its six arms, for earring hooks and stud posts. The cap screws on above it.
-- **Room:** earrings up to 5 cm hang with about 4 cm under them for a hand. `COLUMN_H` changes that.
-- **Trying out the height:** `TEST_column_100mm.stl` is a lighter column in two halves that screw together. It puts the notches 10 cm above the covers and takes the real wheel and cap.
+- **Room:** earrings up to 5 cm hang with about 5 cm under them for a hand. Longer ones, up to about 9 cm, can hang on the arms. `COLUMN_H` changes the height.
+- **Trying out the height:** `TEST_column_100mm.stl` is a lighter column in two halves that screw together. Like the final one, it puts the notches 10 cm above the covers and takes the real wheel and cap.
 - **Notch width:** 2.6 mm (`SLOT_W`), chosen by trying real earrings on `TEST_notches.stl`, which has notches of 2.0, 2.6 and 3.2 mm.
 
 ## Grip pads
@@ -100,11 +101,10 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `drawer.stl` | 1 | about 1 h 20 min | about 40 g | Latte brown tall drawer |
 | `double_cover.stl` | 3 | about 40 min | about 17 g | Clear |
 | `tall_cover.stl` | 1 | about 40 min | about 17 g | Clear, glued on |
-| `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g | Two halves; try the height with this first |
-| `wheel_1.stl` | 1 | about 1 h 35 min | about 26 g | Goes on the test column and the real one |
-| `column_1.stl` | 1 | about 2 h 10 min | about 32 g | Wait for the height; 5 walls and a 5 mm brim |
+| `wheel_1.stl` | 1 | about 1 h 35 min | about 26 g |  |
+| `column_1_100mm.stl` | 1 | about 2 h 20 min | about 34 g | 5 walls and a 5 mm brim |
 
-The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 5 h 20 min and 85 g with the test column.
+The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 4 hours and 60 g.
 
 **One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
 
@@ -128,6 +128,7 @@ The clear plate has two of the three double covers. Print one double cover on it
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl`, `double_low.stl`, `double_tray.stl` | 1 of each | see above | see above |
 | `TEST_notches.stl` | 1 | 18 min | about 3 g |
+| `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g |
 | `TEST_rail.stl` | 1 | 38 min | 16 g |
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |
