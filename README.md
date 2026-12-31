@@ -105,6 +105,19 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 
 The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 3 h 40 min and 60 g.
 
+**One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
+
+![Plates](preview_plates.png)
+
+| File in `print/plates/` | Time | Filament |
+|---|---|---|
+| `pink_2_ring_drawers.3mf` | about 1 h 40 min | about 50 g |
+| `blue_2_necklace_trays.3mf` | about 2 h 5 min | about 57 g |
+| `white_2_frames_USE_BRIM.3mf` | about 35 min | about 11 g |
+| `clear_2_double_covers_1_tall_cover.3mf` | about 1 h 25 min | about 47 g |
+
+The clear plate has two of the three double covers. Print one double cover on its own first to check the fit. The tall drawer is one piece, so use `drawer.stl`. Bambu Studio may say that a file is not from Bambu Lab and load only the shapes. That is fine, but turn the brim on yourself for the frames. `plates.py` makes these files; run it again after changing a part.
+
 **Already printed:**
 
 | File in `print/` | Copies | Time each | Filament each |
@@ -199,6 +212,7 @@ Settings are at the top of `model.py`. It needs [uv](https://docs.astral.sh/uv/)
 ```bash
 uv run python model.py                      # rebuild print/*.stl and assembly.step
 uv run python model.py drawer               # rebuild one file only
+uv run python plates.py                     # rebuild print/plates/*.3mf from the STL files
 uv run python check.py fit                  # clashes should be 0
 uv run python check.py slide                # drawer against rail: only the click and the stop should touch
 uv run python check.py thread               # the screw joint
