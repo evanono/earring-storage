@@ -1,4 +1,4 @@
-"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | cover | whole | render_whole FILE | layer [test] | layer2"""
+"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | cover | whole | render_whole FILE | layer [test] | layer2 | layer3"""
 import sys
 from math import degrees
 from model import *
@@ -85,6 +85,12 @@ elif mode == "layer2":      # the second earring layer on top of the first
     print("second column on the first:", round(vol(c1, c2), 3), "| on the first wheel:", round(vol(c2, h1), 3), "| second wheel:", round(vol(c2, h2), 3), "| cap:", round(vol(cap, c2) + vol(cap, h2), 3))
     print("unscrewing:", {a: round(vol(c1, Pos(0, 0, PITCH * a / 360) * Rot(0, 0, a) * c2), 3) for a in (90, 360, 900)}, "| wheels turned:", {a: round(vol(c2, Rot(0, 0, a) * h1) + vol(c2, Rot(0, 0, a) * h2), 3) for a in (7, 20)})
     print(f"notches at z {l1 + WHEEL_H - SLOT_DEEP:.1f} and {l2 + WHEEL_H - SLOT_DEEP:.1f}: 50 mm earrings end {l2 - SLOT_DEEP - 50 - l1:.0f} mm above the first wheel; total height {top + 28:.0f}")
+elif mode == "layer3":      # the hook wheel on top of the second layer
+    l2 = SEAT_Z + STILL_CLAMP + COLUMN_H + WHEEL_H + SPIN_GAP + COLUMN_2_H; z3 = l2 + WHEEL_H + SPIN_GAP; l3 = z3 + COLUMN_3_H; top = l3 + WHEEL_H + SPIN_GAP
+    c2, h2, c3, h3, cap = Pos(0, 0, z3 - COLUMN_2_H - WHEEL_H - SPIN_GAP) * make_column(COLUMN_2_H), Pos(0, 0, l2) * make_wheel(), Pos(0, 0, z3) * make_column(COLUMN_3_H), Pos(0, 0, l3) * make_hook_wheel(), Pos(0, 0, top) * make_cap()
+    print("third column on the second:", round(vol(c2, c3), 3), "| on the second wheel:", round(vol(c3, h2), 3), "| hook wheel:", round(vol(c3, h3), 3), "| cap:", round(vol(cap, c3) + vol(cap, h3), 3))
+    print("unscrewing:", {a: round(vol(c2, Pos(0, 0, PITCH * a / 360) * Rot(0, 0, a) * c3), 3) for a in (90, 360, 900)}, "| wheels turned:", {a: round(vol(c3, Rot(0, 0, a) * h2) + vol(c3, Rot(0, 0, a) * h3) + vol(cap, Rot(0, 0, a) * h3), 3) for a in (7, 20)})
+    print(f"things hang at z {l3 + HOOK_BASE:.1f}: 50 mm hoops end {l3 + HOOK_BASE - 50 - l2 - WHEEL_H:.0f} mm above the second wheel; hook tips at {l3 + HOOK_TIP:.0f}; total height {top + 28:.0f}")
 elif mode == "render_whole":
     import pyvista as pv
     def mesh(p):

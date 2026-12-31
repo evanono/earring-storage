@@ -77,7 +77,7 @@ Upper layers will make the stand tall, so the foot has six wells, 5 mm deep, for
 - **How:** share them evenly, fix them with a dab of glue or tape, and keep everything below the top of the arms so the housing can turn.
 - **When:** any time, but it is easiest before more layers go on. Take off everything above the housing and lift the housing off. The stand works without weight too.
 
-Without jewellery, the estimated sideways push at the top that tips the stand is about 200 g with two earring layers, and about 275 g with the coins.
+Without jewellery, the estimated sideways push at the top that tips the stand is about 200 g with two earring layers, and about 275 g with the coins. With the top layer it is about 170 g, and about 230 g with the coins.
 
 ## First earring layer
 
@@ -96,6 +96,16 @@ Without jewellery, the estimated sideways push at the top that tips the stand is
 `column_2.stl` screws onto the first column in place of the cap, and a second `wheel_1.stl` turns on top of it. Earrings of 5 cm on it end 3 cm above the first wheel, which leaves room to reach the hooks there. The stand is then 26 cm tall. `COLUMN_2_H` changes the height. Not printed yet.
 
 Put the coins in the foot before you add this layer; see [Weight in the foot](#weight-in-the-foot).
+
+## Top layer
+
+![Top layer](preview_layer3.png)
+
+A wheel with 24 upturned hooks, for hoops, rings and bracelets. `column_3.stl` screws onto the second column, and `hook_wheel.stl` turns on top of it. Not printed yet.
+
+- **Room:** hoops of 5 cm end 2 cm above the second wheel, and stiff bracelets up to 7 cm across just clear it. Hang a long chain bracelet over two hooks. The hooks are 24 mm apart, so give large hoops every second one.
+- **Height:** the whole stand is then 33.6 cm tall. `COLUMN_3_H` changes it.
+- **Test first:** `TEST_hooks.stl` has hooks 3, 4 and 5 mm wide. The wheel has 4 mm (`HOOK_W`).
 
 ## Grip pads
 
@@ -117,8 +127,11 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `still_front.stl` | 1 | about 50 min | about 27 g | Clear, 100% infill |
 | `column_2.stl` | 1 | about 2 h | about 29 g | White, 5 walls and a 5 mm brim |
 | `wheel_1.stl` | 1 more | about 1 h 35 min | about 26 g | White, for the second layer |
+| `TEST_hooks.stl` | 1 | about 20 min | about 3 g | Print before the hook wheel |
+| `column_3.stl` | 1 | about 1 h 50 min | about 27 g | White, 5 walls and a 5 mm brim |
+| `hook_wheel.stl` | 1 | about 1 h 40 min | about 31 g | White |
 
-The drawers and cover come to about 9 h 30 min and 275 g, and the second earring layer to about 3 h 35 min and 55 g.
+The drawers and cover come to about 9 h 30 min and 275 g, and the second earring layer to about 3 h 35 min and 55 g. The top layer is about 3 h 50 min and 60 g.
 
 **One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
 
@@ -244,6 +257,7 @@ uv run python check.py whole                # three double quarters and a tall o
 uv run python check.py layer                # the first earring layer
 uv run python check.py layer test           # the same with the test column
 uv run python check.py layer2               # the second earring layer
+uv run python check.py layer3               # the hook wheel on top
 uv run python check.py render_whole preview_whole.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture
