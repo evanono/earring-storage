@@ -1,22 +1,23 @@
 # Rotating jewellery stand
 
-A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 is done in CAD:** a foot, and a turning housing with four quarter-circle drawers, each split in two.
+A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 is done in CAD:** a foot, and a turning housing with four quarter-circle drawers, each with four compartments.
 
 ![Preview](preview.png)
 
-## Status (30 December 2026)
+## Status (31 December 2026)
 
 - **Tested with a real print:** the screw joint, the turning, and the drawer's click and stop.
 - **Changed after that test:** the slider could be lifted off its rail too easily, so the rail is now 2.6 mm high instead of 1.8.
 - **Tested again with a new rail and slider:** the taller rail works well.
 - **Printed:** the housing.
 - **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
-- **Next:** the other quarters, and the covers in transparent filament. One cover gets a signature, which is still to be added.
+- **Printing now:** the foot.
+- **Next:** the other quarters, and the covers in transparent filament. The list under [Printing](#printing) has every part, with times.
 
 ## Layer 1
 
 - **Size:** 210 mm across the foot, 200 mm across the housing, 44 mm high to the lid's rim, 71 mm with the cap.
-- **Drawers:** 25 mm deep inside, with a splitter down the middle, so there are eight compartments. The splitter dips to 5 mm above the floor behind the finger notch. They click shut, stop after 52 mm and come right out with a firm pull.
+- **Drawers:** 27 mm deep inside, with the same four compartments and handle as the ring drawer below. They click shut, stop after 52 mm and come right out with a firm pull.
 - **Turning:** the housing turns on a smooth 24 mm collar. The next part screws down onto the end of the collar, 0.5 mm above the housing, so tightening it can't clamp the housing.
 - **Lid:** the top is a shallow tray with a 2 mm rim.
 
@@ -24,9 +25,9 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 
 ![Whole organiser](preview_whole.png)
 
-Three quarters with a necklace tray (baby blue) over a ring drawer (pink), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 85 g together (estimated with PrusaSlicer, not Bambu Studio).
+Three quarters with a necklace tray (baby blue) over a ring drawer (pink), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 75 g together.
 
-The tall drawer is `drawer.stl` under `tall_cover.stl`, which is glued on and reaches in under the cap.
+The tall drawer is `drawer.stl`, with the same four compartments as the ring drawers. It goes under `tall_cover.stl`, which is glued on and reaches in under the cap.
 
 ## Double drawer
 
@@ -78,20 +79,32 @@ Six stick-on pads, 25 mm round, go under the foot where each arm meets the outer
 
 Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The files are already the right way up.
 
-The test pieces are done. The cap printed with them is the real one, so keep it.
+**Still to print.** The foot's time comes from the printer. The other times are estimates, scaled to match it and earlier Bambu Studio figures, so expect them to be up to about 20% out.
 
 | File in `print/` | Copies | Time each | Filament each | Notes |
 |---|---|---|---|---|
+| `foot.stl` | 1 | **3 h 9 min** | about 110 g | Printing now. 5 walls make a stronger post |
+| `double_frame.stl` | 2 | about 25 min | about 5 g | White, with a brim |
+| `double_low.stl` | 2 | about 55 min | about 25 g | Pink ring drawer |
+| `double_tray.stl` | 2 | about 1 h 10 min | about 29 g | Baby blue necklace tray |
+| `drawer.stl` | 1 | about 1 h 20 min | about 40 g | Latte brown tall drawer |
+| `double_cover.stl` | 3 | about 40 min | about 17 g | Clear |
+| `tall_cover.stl` | 1 | about 40 min | about 17 g | Clear, glued on |
+
+After the foot, that is about 9 hours and 230 g in total.
+
+**Already printed:**
+
+| File in `print/` | Copies | Time each | Filament each |
+|---|---|---|---|
+| `housing.stl` | 1 | 2 h 38 min | 103 g |
+| `cap.stl` | 1 | 42 min | 7 g |
+| `double_frame.stl`, `double_low.stl`, `double_tray.stl` | 1 of each | see above | see above |
 | `TEST_rail.stl` | 1 | 38 min | 16 g |
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |
-| `cap.stl` | 1 | 42 min | 7 g |
-| `foot.stl` | 1 | about 4 h | about 120 g | With 5 walls; estimated with PrusaSlicer |
-| `housing.stl` | 1 | 2 h 38 min | 103 g |
-| `lid.stl` | 1 | 1 h 45 min | 73 g |
-| `drawer.stl` | 1 | 1 h 5 min | 38 g | The tall drawer |
 
-These are Bambu Studio estimates with standard settings. For a stronger post, set 5 walls for the foot and the cap; that takes a little longer.
+Keep the cap that was printed with the test pieces, because it is the real one. `lid.stl` (1 h 45 min, 73 g), `double_shelf.stl` and `double_high.stl` belong to other versions and aren't needed for the planned layout.
 
 **Check with the test pieces and the cap:**
 
@@ -194,12 +207,10 @@ uv run python check.py render preview.png   # update the picture
 | The drawers slip off the rail when lifted | `RAIL_H` and `GROOVE_H`, by the same amount |
 | You want labels on the tall drawers, for example 4 or A | `LABELS`; symbols are drawn in `SYMBOLS` |
 | You want deeper drawers | `DRAWER_H` |
-| You want drawers without a splitter | `SPLIT_T = 0` |
 | You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
 | You want bigger or no necklace cells | `NECK_R`, `NECK_A`; `GRID_T = 0` for none |
-| You want other ring compartments | `RING_R` |
+| You want other ring compartments, in the low and tall drawers | `RING_R` |
 | Your grip pads are another size | `PAD_D` (the ring is 27 mm wide), or `PAD_DEEP = 0` for no marks |
-| Small things slip past the splitter at the front | `DIP_Z` (higher leaves less room for a finger) |
 
 ## Credit and license
 

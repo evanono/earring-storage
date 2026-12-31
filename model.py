@@ -46,12 +46,10 @@ TOP_GAP, SIDE_GAP = 0.8, 0.5
 BACK_X = HUB_R + 0.6
 FRONT_R = R - 0.5
 D_FLOOR, D_WALL, D_FRONT = 4.0, 1.8, 2.4
-NOTCH_W, NOTCH_H = 30.0, 14.0   # finger notch in the front
-SPLIT_T = 1.8                   # wall down the middle of each drawer; 0 for none
+SPLIT_T = 1.8                   # wall down the middle of each drawer
 LABELS = []             # one extra engraved drawer for each: text such as "A", or a name from SYMBOLS. They print poorly on the front
-LABEL_SIZE, LABEL_DEEP, LABEL_Z = 12.0, 0.8, 7.6     # under the finger notch
-SYMBOL_ANGLE = 24.0             # symbols sit this far round the front from the notch
-DIP_L, DIP_Z = 17.0, 8.8        # it dips behind the notch: length, and height left, so a finger fits
+LABEL_SIZE, LABEL_DEEP, LABEL_Z = 12.0, 0.8, 7.6     # LABEL_Z: middle of the text
+SYMBOL_ANGLE = 24.0             # symbols sit this far round the front from the middle
 
 # ---- Rail: guides the drawer, clicks it shut and stops it. All widths are half widths ----
 RAIL_H, RAIL_W = 2.6, 4.7       # TOP_GAP lower when the drawer lifts against the lid, and 1.8 is enough to hold it
@@ -200,28 +198,11 @@ def quarter(inset, back, r, h0, h1, corner):
     s = slab(mirrored([(back, back - k), (200, 200 - k)]), h0, h1) & cyl(r, h0 - 1, h1 + 1)
     return fillet(s.edges().filter_by(Axis.Z), corner)
 
-def make_drawer(split=SPLIT_T):
-    """Shut position, z = 0 under it."""
+def make_plain_drawer():
+    """No compartments or handle; only for the test slider."""
     side = DIV / 2 + SIDE_GAP
-    d = quarter(side, BACK_X, FRONT_R, 0, DRAWER_H, 2.5)
     hole = quarter(side + D_WALL, BACK_X + D_WALL, FRONT_R - D_FRONT, D_FLOOR, DRAWER_H + 5, 4.0)
-    if split:
-        half = hole & box(0, 200, split / 2, 200, 0, 99)
-        half = fillet(half.edges().filter_by(Axis.Z).filter_by(lambda e: abs(e.center().Y - split / 2) < .01), 4.0)
-        half = fillet(half.edges().group_by(Axis.Z)[0], 3.0)    # rounded, so small things can be scooped out
-        d -= half + mirror(half, Plane.XZ)
-        xf, top = FRONT_R, DRAWER_H + 1
-        dip = Plane.XZ * make_face(Polyline((xf, DIP_Z), (xf - D_FRONT - DIP_L, DIP_Z), (xf - D_FRONT - DIP_L - 8, top), (xf, top), close=True))
-        dip = extrude(dip, split / 2 + 4.2, both=True)
-        d -= fillet(dip.edges().filter_by(Axis.Y).group_by(Axis.X)[1], 6.0) & hole
-    else:
-        d -= fillet(hole.edges().group_by(Axis.Z)[0], 3.0)
-    w, h = NOTCH_W / 2, NOTCH_H
-    n = Plane.YZ.offset(FRONT_R - 7) * make_face(Polyline((-w - 3, DRAWER_H + 1), (-w, DRAWER_H - 3), (-w, DRAWER_H - h),
-                                                 (w, DRAWER_H - h), (w, DRAWER_H - 3), (w + 3, DRAWER_H + 1), close=True))
-    n = extrude(n, 40)
-    d -= fillet(n.edges().filter_by(Axis.X).group_by(Axis.Z)[0], 9.0)
-    return d - make_groove()
+    return quarter(side, BACK_X, FRONT_R, 0, DRAWER_H, 2.5) - hole - make_groove()
 
 def make_groove(x=BACK_X):
     """What the rail runs in, for a drawer whose back is at x."""
@@ -278,9 +259,8 @@ def grid(arcs, angle, z0, z1):
         g += [Rot(0, 0, a) * box(arcs[-1], 120, -t, t, z0, z1) for a in (-angle, angle)]
     return sum(g[1:], g[0])
 
-def make_slim(inside, back, fin_y, arcs=(), angle=0):
-    """A shallow drawer for the double set: its floor is thick only over the rail, where the splitter stands."""
-    side = DIV / 2 + FRAME_GAP + FRAME_T + SIDE_GAP
+def make_slim(inside, back, fin_y, arcs=(), angle=0, side=DIV / 2 + FRAME_GAP + FRAME_T + SIDE_GAP, fin_h=None):
+    """A drawer with a floor that is thick only over the rail, where the splitter stands."""
     h = THIN + inside
     d = quarter(side, back, FRONT_R, 0, h, 2.5)
     half = quarter(side + D_WALL, back + D_WALL, FRONT_R - D_FRONT, THIN, h + 5, 4.0) & box(0, 200, SPLIT_T / 2, 200, 0, 99)
@@ -292,10 +272,14 @@ def make_slim(inside, back, fin_y, arcs=(), angle=0):
     if GRID_T and arcs:
         d += grid(arcs, angle, THIN, h) & half
     x = sqrt(FRONT_R**2 - fin_y**2)
-    fin = box(x - D_FRONT + .4, x + FIN_L, fin_y - FIN_T / 2, fin_y + FIN_T / 2, 0, h)
+    fin = box(x - D_FRONT + .4, x + FIN_L, fin_y - FIN_T / 2, fin_y + FIN_T / 2, 0, fin_h or h)
     fin = fillet(fin.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 1.5)
     d += fin
     return d - make_groove(back)
+
+def make_drawer():
+    """The tall drawer, shut, z = 0 under it: the lower double drawer's compartments and handle at the full height."""
+    return make_slim(DRAWER_H - THIN, BACK_X, -FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H)
 
 def make_double():
     """The four parts, each in its place above the housing's floor."""
@@ -377,7 +361,7 @@ def necklace():
 SYMBOLS = {"necklace": necklace}
 
 def engrave(drawer, label):
-    """The label on the front, the same depth all the way round the curve. Symbols go left of the finger notch."""
+    """The label on the front, the same depth all the way round the curve. Symbols go to one side."""
     symbol = label in SYMBOLS
     t = SYMBOLS[label]() if symbol else Text(label, font_size=LABEL_SIZE, font_style=FontStyle.BOLD, align=(Align.CENTER, Align.CENTER))
     t = extrude(Plane((FRONT_R + 1, 0, DRAWER_H / 2 if symbol else LABEL_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * t, -6)
@@ -401,7 +385,7 @@ def make_tests():
     house = make_housing() & (box(-21, R, -w, w, -1, FLOOR + RAIL_H) + cyl(HUB_R, -1, top))
     for x0, x1 in ((26, 38), (62, 97)):         # open in between, to watch the springy end
         house += box(x0, x1, -w, w, 0.5, top) - box(x0 - 1, x1 + 1, -w + 2.5, w - 2.5, 0, top - 1.6)
-    draw = make_drawer(0) & box(0, R, -11, 11, -1, h)
+    draw = make_plain_drawer() & box(0, R, -11, 11, -1, h)
     draw += box(BACK_X + 1, FRONT_R - 1, -11, 11, GROOVE_H + .5, h) + box(FRONT_R - 2, FRONT_R + 14, -8, 8, 0, h)
     post = make_foot() & cyl(POST_R, SEAT_Z - 14, SEAT_Z + 50)
     return {"TEST_rail": house, "TEST_slider": draw, "TEST_post": post}

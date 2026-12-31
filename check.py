@@ -16,8 +16,6 @@ if mode == "fit":           # everything in place; every pair should be 0
     for i, a in enumerate(names):
         print(a, {b: round(vol(p[a], p[b]), 2) for b in names[i + 1:]}, flush=True)
     q = placed((TRAVEL - 1,) * 4)
-    d = make_drawer()
-    print("room behind the notch for a finger, clash:", round(vol(d, box(FRONT_R - D_FRONT - 15, FRONT_R - D_FRONT - 1, -8, 8, DIP_Z + 6, 40)), 2))
     print("all four drawers open:", {k: round(sum(vol(q[k], q[o]) for o in q if o != k), 2) for k in names if k.startswith("drawer")})
 elif mode == "slide":       # overlap with the rail, in mm3: only the click and the stop should touch
     near = box(0, 170, -12, 12, -1, FLOOR + 3)
