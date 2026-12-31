@@ -75,9 +75,9 @@ Upper layers will make the stand tall, so the foot has six wells, 5 mm deep, for
 
 - **What fits:** two layers of three coins, up to 28 mm across and 2.4 mm thick, in each well. 36 coins of 7 g add about 250 g.
 - **How:** share them evenly, fix them with a dab of glue or tape, and keep everything below the top of the arms so the housing can turn.
-- **When:** any time. Take off the cap and lift the housing off. The stand works without weight too.
+- **When:** any time, but it is easiest before more layers go on. Take off everything above the housing and lift the housing off. The stand works without weight too.
 
-With three upper layers and no jewellery, the estimated sideways push at the top that tips it goes from about 220 g to about 310 g.
+Without jewellery, the estimated sideways push at the top that tips the stand is about 200 g with two earring layers, and about 275 g with the coins.
 
 ## First earring layer
 
@@ -88,6 +88,14 @@ With three upper layers and no jewellery, the estimated sideways push at the top
 - **Room:** earrings up to 5 cm hang with about 5 cm under them for a hand. Longer ones, up to about 9 cm, can hang on the arms. `COLUMN_H` changes the height.
 - **Trying out the height:** `TEST_column_100mm.stl` is a lighter column in two halves that screw together. Like the final one, it puts the notches 10 cm above the covers and takes the real wheel and cap.
 - **Notch width:** 2.6 mm (`SLOT_W`), chosen by trying real earrings on `TEST_notches.stl`, which has notches of 2.0, 2.6 and 3.2 mm.
+
+## Second earring layer
+
+![Second earring layer](preview_layer2.png)
+
+`column_2.stl` screws onto the first column in place of the cap, and a second `wheel_1.stl` turns on top of it. Earrings of 5 cm on it end 3 cm above the first wheel, which leaves room to reach the hooks there. The stand is then 26 cm tall. `COLUMN_2_H` changes the height. Not printed yet.
+
+Put the coins in the foot before you add this layer; see [Weight in the foot](#weight-in-the-foot).
 
 ## Grip pads
 
@@ -107,8 +115,10 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `tall_drawer.stl` | 1 | about 1 h 25 min | about 42 g | Latte brown |
 | `still_cover.stl` | 1 | about 2 h 20 min | about 86 g | Clear, 100% infill so no pattern shows |
 | `still_front.stl` | 1 | about 50 min | about 27 g | Clear, 100% infill |
+| `column_2.stl` | 1 | about 2 h | about 29 g | White, 5 walls and a 5 mm brim |
+| `wheel_1.stl` | 1 more | about 1 h 35 min | about 26 g | White, for the second layer |
 
-The drawers and cover come to about 9 h 30 min and 275 g.
+The drawers and cover come to about 9 h 30 min and 275 g, and the second earring layer to about 3 h 35 min and 55 g.
 
 **One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
 
@@ -233,6 +243,7 @@ uv run python check.py render_fixed preview_fixed.png
 uv run python check.py whole                # three double quarters and a tall one
 uv run python check.py layer                # the first earring layer
 uv run python check.py layer test           # the same with the test column
+uv run python check.py layer2               # the second earring layer
 uv run python check.py render_whole preview_whole.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture

@@ -1,4 +1,4 @@
-"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | cover | whole | render_whole FILE | layer [test]"""
+"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | cover | whole | render_whole FILE | layer [test] | layer2"""
 import sys
 from math import degrees
 from model import *
@@ -79,6 +79,12 @@ elif mode == "layer":       # the first earring layer on the stand
     print("front quarter raised 2.3 and pulled out under the column:", {x: round(vol(c, Pos(x, 0, 2.3) * w["still_front", 0]), 2) for x in (0, 3, 10, 30)})
     top = max(v.bounding_box().max.Z for (k, i), v in w.items() if "still" in k)
     print(f"notches hold at z {ledge + WHEEL_H - SLOT_DEEP:.1f}, covers end at {top:.1f}: 50 mm earrings leave {ledge + WHEEL_H - SLOT_DEEP - 50 - top:.0f} mm for a hand; total height {ledge + WHEEL_H + SPIN_GAP + 28:.0f}")
+elif mode == "layer2":      # the second earring layer on top of the first
+    z1 = SEAT_Z + STILL_CLAMP; l1 = z1 + COLUMN_H; z2 = l1 + WHEEL_H + SPIN_GAP; l2 = z2 + COLUMN_2_H; top = l2 + WHEEL_H + SPIN_GAP
+    c1, h1, c2, h2, cap = Pos(0, 0, z1) * make_column(), Pos(0, 0, l1) * make_wheel(), Pos(0, 0, z2) * make_column(COLUMN_2_H), Pos(0, 0, l2) * make_wheel(), Pos(0, 0, top) * make_cap()
+    print("second column on the first:", round(vol(c1, c2), 3), "| on the first wheel:", round(vol(c2, h1), 3), "| second wheel:", round(vol(c2, h2), 3), "| cap:", round(vol(cap, c2) + vol(cap, h2), 3))
+    print("unscrewing:", {a: round(vol(c1, Pos(0, 0, PITCH * a / 360) * Rot(0, 0, a) * c2), 3) for a in (90, 360, 900)}, "| wheels turned:", {a: round(vol(c2, Rot(0, 0, a) * h1) + vol(c2, Rot(0, 0, a) * h2), 3) for a in (7, 20)})
+    print(f"notches at z {l1 + WHEEL_H - SLOT_DEEP:.1f} and {l2 + WHEEL_H - SLOT_DEEP:.1f}: 50 mm earrings end {l2 - SLOT_DEEP - 50 - l1:.0f} mm above the first wheel; total height {top + 28:.0f}")
 elif mode == "render_whole":
     import pyvista as pv
     def mesh(p):
