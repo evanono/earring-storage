@@ -79,6 +79,7 @@ With three upper layers and no jewellery, the estimated sideways push at the top
 - **Column:** `column_1.stl` screws onto the foot's post in place of the cap. It stays still.
 - **Wheel:** `wheel_1.stl` drops over the top of the column and turns on it. It has 72 notches round the rim and 7 on each of its six arms, for earring hooks and stud posts. The cap screws on above it.
 - **Room:** earrings up to 5 cm hang with about 4 cm under them for a hand. `COLUMN_H` changes that.
+- **Trying out the height:** `TEST_column_100mm.stl` is a lighter column in two halves that screw together. It puts the notches 10 cm above the covers and takes the real wheel and cap.
 - **Notch width:** 2.6 mm (`SLOT_W`), chosen by trying real earrings on `TEST_notches.stl`, which has notches of 2.0, 2.6 and 3.2 mm.
 
 ## Grip pads
@@ -99,10 +100,11 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `drawer.stl` | 1 | about 1 h 20 min | about 40 g | Latte brown tall drawer |
 | `double_cover.stl` | 3 | about 40 min | about 17 g | Clear |
 | `tall_cover.stl` | 1 | about 40 min | about 17 g | Clear, glued on |
-| `column_1.stl` | 1 | about 1 h 10 min | about 32 g | 5 walls and a 5 mm brim |
-| `wheel_1.stl` | 1 | about 2 h 5 min | about 26 g | |
+| `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g | Two halves; try the height with this first |
+| `wheel_1.stl` | 1 | about 1 h 35 min | about 26 g | Goes on the test column and the real one |
+| `column_1.stl` | 1 | about 2 h 10 min | about 32 g | Wait for the height; 5 walls and a 5 mm brim |
 
-The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 3 h 15 min and 58 g.
+The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 5 h 20 min and 85 g with the test column.
 
 **One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
 
@@ -113,7 +115,7 @@ The drawers and covers come to about 9 hours and 230 g, and the earring layer to
 | `pink_2_ring_drawers.3mf` | about 1 h 40 min | about 50 g |
 | `blue_2_necklace_trays.3mf` | about 2 h 5 min | about 57 g |
 | `white_2_frames_USE_BRIM.3mf` | about 35 min | about 11 g |
-| `clear_2_double_covers_1_tall_cover.3mf` | about 1 h 25 min | about 47 g |
+| `clear_2_double_covers_1_tall_cover.3mf` | about 1 h 35 min | about 47 g |
 
 The clear plate has two of the three double covers. Print one double cover on its own first to check the fit. The tall drawer is one piece, so use `drawer.stl`. Bambu Studio may say that a file is not from Bambu Lab and load only the shapes. That is fine, but turn the brim on yourself for the frames. `plates.py` makes these files; run it again after changing a part.
 
@@ -222,6 +224,7 @@ uv run python check.py fixed                # fixed tray: fit, and lifting the c
 uv run python check.py render_fixed preview_fixed.png
 uv run python check.py whole                # three double quarters and a tall one
 uv run python check.py layer                # the first earring layer
+uv run python check.py layer test           # the same with the test column
 uv run python check.py render_whole preview_whole.png
 uv run python check.py mesh                 # STL files are watertight; lists overhangs
 uv run python check.py render preview.png   # update the picture

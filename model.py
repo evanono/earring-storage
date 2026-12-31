@@ -87,6 +87,7 @@ TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the cover by
 
 # ---- Earring layer: a column on the post, and a wheel that turns on top of it ----
 COLUMN_H = 87.3         # from the end of the post to the ledge the wheel rests on; more gives more room under the earrings
+TEST_COLUMN_H = 97.5     # the test column: 10 cm from the bottom of the notches to the covers
 WHEEL_R, WHEEL_H, WHEEL_RIM = 92.0, 8.0, 3.4    # outside, height, and thickness of the rim
 WHEEL_HUB = 19.0        # radius of the hub; the ledge under it is a little wider
 WHEEL_ARMS, WHEEL_ARM_W = 6, 3.8
@@ -393,6 +394,15 @@ def make_column(h=COLUMN_H):
                (p, h), (p, top - .5), (p - .5, top), (0, top)])
     return c - female() + Pos(0, 0, top) * male()
 
+def make_test_column(h=TEST_COLUMN_H):
+    """A light, quick column for trying out a height; carries the real wheel and cap. Two halves that screw together:
+    printed side by side they take half as long, because the printer waits about 12 s on every layer of a small part."""
+    p, f, j, top = POST_R, FLANGE_R, POST_R + 3, h + WHEEL_H + SPIN_GAP
+    m = top / 2                      # height of the joint
+    foot = lathe([(0, 0), (f - .6, 0), (f, .6), (f, 2), (p, f - p + 2), (p, m - 6), (j, m - 3), (j, m - .5), (j - .5, m), (0, m)])
+    head = lathe([(0, 0), (j - .6, 0), (j, .6), (j, 3), (p, 6), (p, h - m - 13), (f, h - m - 1), (f, h - m), (p, h - m), (p, top - m - .5), (p - .5, top - m), (0, top - m)])
+    return {"foot": foot - female() + Pos(0, 0, m) * male(), "head": Pos(0, 0, m) * (head - female() + Pos(0, 0, top - m) * male())}
+
 def make_wheel():
     """Turns on the column's collar. z = 0 at its underside, on the ledge."""
     r, h, e = WHEEL_R, WHEEL_H, .5
@@ -454,11 +464,11 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_cover": make_tall_cover(), "column_1": make_column(), "wheel_1": make_wheel()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_cover": make_tall_cover(), "column_1": make_column(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)
-        fine = k in ("foot", "cap", "TEST_post", "column_1")        # a coarser mesh leaves little steps on the threads
+        fine = k in ("foot", "cap", "TEST_post", "column_1", "TEST_column_100mm")        # a coarser mesh leaves little steps on the threads
         export_stl(v, str(OUT / f"{k}.stl"), tolerance=0.002 if fine else 0.02, angular_tolerance=0.1 if fine else 0.15)
         s = v.bounding_box().size
         print(f"{k:12s} {s.X:6.1f} x {s.Y:6.1f} x {s.Z:5.1f}  {v.volume / 1000:6.1f} cm3  solids {len(v.solids())}")
