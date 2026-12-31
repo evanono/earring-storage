@@ -13,8 +13,8 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
 - **Printed:** the foot. It is in place.
 - **Tested with real prints:** the space under the first earring wheel, with a test column. 10 cm feels right, so the final column has that height. It is not printed yet.
-- **Being decided:** how the covers and the upper drawers work. Wait with the tall drawer, the necklace trays and the covers until then.
-- **Next:** the other quarters, and the covers in transparent filament. The list under [Printing](#printing) has every part, with times.
+- **Decided:** the necklace trays stay fixed, the ring drawers slide out, and one still cover goes over everything (below). The cover and the taller tall drawer are designed but not printed yet.
+- **Next:** the other quarters, the final column, and the cover in transparent filament. The list under [Printing](#printing) has every part, with times.
 
 ## Layer 1
 
@@ -27,9 +27,18 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 
 ![Whole organiser](preview_whole.png)
 
-Three quarters with a necklace tray (baby blue) over a ring drawer (pink), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each, about 3 hours and 75 g together.
+Three quarters with a fixed necklace tray (baby blue) over a ring drawer that slides out (pink), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl` and `double_tray.stl`, one each. The tall drawer is `tall_drawer.stl`, with the same four compartments as the ring drawers.
 
-The tall drawer is `drawer.stl`, with the same four compartments as the ring drawers. It goes under `tall_cover.stl`, which is glued on and reaches in under the cap.
+### Still cover
+
+The cover stays still and the drawers turn underneath it. Three quarters are one piece, `still_cover.stl`. The front quarter, `still_front.stl`, lifts out, and you turn the housing to bring the drawer you want to the opening.
+
+- **How it is held:** a ring at its centre sits between the end of the post and the column, or the cap. Screw that down firmly. The housing isn't clamped. Everything above sits 2 mm higher.
+- **Gaps:** 0.7 mm over the housing's walls and 2.1 mm over the walls of the necklace trays. Anything taller than about 14 mm in a tray catches on the cover, so look before you turn.
+- **Bending:** by calculation it sags about 0.3 mm with the front quarter and 150 g of jewellery on it.
+- **Front quarter:** it rests on the sloped edges of the opening, and small stops keep it from sliding forward. Raise it about 2.5 mm and pull it towards you.
+- **After printing:** pull out the small loose ring under the centre of `still_cover.stl`. It is a support.
+- **Tall drawer:** it is 2 mm taller than `drawer.stl`, so it can't jump its rail under this cover. Open it with the cover over it.
 
 ## Double drawer
 
@@ -55,13 +64,10 @@ To fit it, put a strip of thin double-sided tape on the outside of the frame's t
 
 ![Fixed tray](preview_fixed.png)
 
-The same frame and lower drawer can carry a fixed necklace tray under a cover that lifts off, instead of the shelf and upper drawer. Printed and works. The first cover fitted but was fiddly to seat, so it was redesigned; the new one is not printed yet.
+The same frame and lower drawer can carry a fixed necklace tray instead of the shelf and upper drawer. Printed and works. It goes under the still cover above.
 
 - **Tray:** 12.4 mm deep inside, with the same eight cells and a flat floor with rounded edges.
-- **Cover:** covers one quarter and lifts off with the cap still on. It takes the place of `lid.stl` over that quarter, so don't glue the one-piece lid on if you want this.
-- **Files:** `double_frame.stl`, `double_low.stl`, `double_tray.stl` and `double_cover.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
-- **Fit:** the plate is 2.6 mm thick with a 3 mm rim at the front, so jewellery can lie on top. It rests on the tray all the way round, with 0.3 mm of play beside the walls and sloped edges underneath. A small lip goes in under the cap: put that edge in first, then lower the front.
-- **Opening it:** raise the cover 2 mm and pull it straight out towards you, so it needs almost no height. A layer above still has to leave room for a hand, about 4 cm.
+- **Files:** `double_frame.stl`, `double_low.stl` and `double_tray.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
 
 ## Weight in the foot
 
@@ -98,13 +104,13 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `double_frame.stl` | 2 | about 25 min | about 5 g | White, with a brim |
 | `double_low.stl` | 2 | about 55 min | about 25 g | Pink ring drawer |
 | `double_tray.stl` | 2 | about 1 h 10 min | about 29 g | Baby blue necklace tray |
-| `drawer.stl` | 1 | about 1 h 20 min | about 40 g | Latte brown tall drawer |
-| `double_cover.stl` | 3 | about 40 min | about 17 g | Clear |
-| `tall_cover.stl` | 1 | about 40 min | about 17 g | Clear, glued on |
+| `tall_drawer.stl` | 1 | about 1 h 25 min | about 42 g | Latte brown |
+| `still_cover.stl` | 1 | about 2 h 20 min | about 86 g | Clear, 100% infill so no pattern shows |
+| `still_front.stl` | 1 | about 50 min | about 27 g | Clear, 100% infill |
 | `wheel_1.stl` | 1 | about 1 h 35 min | about 26 g |  |
 | `column_1_100mm.stl` | 1 | about 2 h 20 min | about 34 g | 5 walls and a 5 mm brim |
 
-The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 4 hours and 60 g.
+The drawers and cover come to about 9 h 30 min and 275 g, and the earring layer to about 4 hours and 60 g.
 
 **One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
 
@@ -115,9 +121,8 @@ The drawers and covers come to about 9 hours and 230 g, and the earring layer to
 | `pink_2_ring_drawers.3mf` | about 1 h 40 min | about 50 g |
 | `blue_2_necklace_trays.3mf` | about 2 h 5 min | about 57 g |
 | `white_2_frames_USE_BRIM.3mf` | about 35 min | about 11 g |
-| `clear_2_double_covers_1_tall_cover.3mf` | about 1 h 35 min | about 47 g |
 
-The clear plate has two of the three double covers. Print one double cover on its own first to check the fit. The tall drawer is one piece, so use `drawer.stl`. Bambu Studio may say that a file is not from Bambu Lab and load only the shapes. That is fine, but turn the brim on yourself for the frames. `plates.py` makes these files; run it again after changing a part.
+Bambu Studio may say that a file is not from Bambu Lab and load only the shapes. That is fine, but turn the brim on yourself for the frames. `plates.py` makes these files; run it again after changing a part.
 
 **Already printed:**
 
@@ -133,7 +138,7 @@ The clear plate has two of the three double covers. Print one double cover on it
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |
 
-Keep the cap that was printed with the test pieces, because it is the real one. `lid.stl` (1 h 45 min, 73 g), `double_shelf.stl` and `double_high.stl` belong to other versions and aren't needed for the planned layout.
+Keep the cap that was printed with the test pieces, because it is the real one. `lid.stl` (1 h 45 min, 73 g), `drawer.stl`, `double_shelf.stl` and `double_high.stl` belong to other versions and aren't needed for the planned layout.
 
 **Check with the test pieces and the cap:**
 
@@ -192,8 +197,9 @@ It helps to say which printer and filament you have, and to send photos of anyth
 - `slide`: 0 for "shut" and "sliding", and above 0 only around the click and the stop.
 - `thread`: 0 for "screwed down" and "unscrewing", and above 0 where it says "should clash".
 - `double`: like `fit` and `slide`, for the double drawer.
-- `fixed`: 0 everywhere except "pushed sideways" and the stop.
+- `fixed`: 0 everywhere except the stop.
 - `whole`: every number is 0.
+- `cover`: 0 except where it says it should clash, at the click and at the stop.
 - `layer`: every overlap is 0; the last line gives the room under the earrings.
 - `mesh`: every file is watertight. The steep overhangs it lists for the current design print without supports; look into any new ones.
 
@@ -221,7 +227,8 @@ uv run python check.py slide                # drawer against rail: only the clic
 uv run python check.py thread               # the screw joint
 uv run python check.py double               # double drawer: fit, click and stop
 uv run python check.py render_double preview_double.png
-uv run python check.py fixed                # fixed tray: fit, and lifting the cover
+uv run python check.py fixed                # fixed tray: fit, and the drawer below it
+uv run python check.py cover                # still cover: turning under it, and lifting out its front quarter
 uv run python check.py render_fixed preview_fixed.png
 uv run python check.py whole                # three double quarters and a tall one
 uv run python check.py layer                # the first earring layer
@@ -243,6 +250,7 @@ uv run python check.py render preview.png   # update the picture
 | You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
 | You want bigger or no necklace cells | `NECK_R`, `NECK_A`; `GRID_T = 0` for none |
 | You want other ring compartments, in the low and tall drawers | `RING_R` |
+| The front quarter of the cover sits too high or too low | `STILL_PLAY` |
 | You want more room under the earrings | `COLUMN_H` |
 | Earring hooks are tight or loose in the notches | `SLOT_W`, `SLOT_DEEP` |
 | Your grip pads are another size | `PAD_D` (the ring is 27 mm wide), or `PAD_DEEP = 0` for no marks |

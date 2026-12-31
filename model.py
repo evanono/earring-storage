@@ -74,16 +74,20 @@ NECK_R, NECK_A = (52.0, 74.5), 21.5     # necklaces, 8 cells: curved walls this 
                         # degrees either side of the middle in the outer band
 RING_R = (68.0,)        # rings, 4 compartments: one curved wall
 
-# ---- Fixed tray: instead of the shelf and upper drawer. It stays put under a cover that lifts off its quarter ----
+# ---- Fixed tray: instead of the shelf and upper drawer ----
 TRAY_FLOOR, TRAY_WALL = 1.6, 2.0
 SCOOP = 3.0             # rounding at the bottom of the cells, so chains can be swept out
-COVER_T, COVER_RIM = 2.4, 3.0   # covers: top of the plate above the housing's walls, and the rim on top of it at the front
-COVER_SIT = 0.2         # the lift-off cover rests this much lower, all round on the tray, so it can't rock; its plate is thicker by this
-COVER_GAP, COVER_PLAY = 0.4, 0.3        # from the middle of a wall to the cover's side; and play beside the walls, so it drops in
-COVER_LEAD = 0.8        # slope under the edges that guides it into place
-COVER_IN = HUB_R + 0.5  # inside edge of the cover's full thickness: clear of the cap, so the cap can stay on
-LIP_R, LIP_T = 19.5, 1.8        # small lip from there in under the cap: it closes the gap at the hub
-TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the cover by
+
+# ---- Still cover: clamped between the post and the column, so it stays put while the housing and drawers turn under it ----
+STILL_Z = 33.9          # its underside above the housing's own underside: 0.7 over the walls
+STILL_T, STILL_RIM = 3.0, 3.0   # plate, thick enough to bend less than the gap under it with jewellery on top; and the rim at the front
+STILL_CLAMP = 2.0       # ring at the centre, between the post and the column: everything above sits this much higher
+CLAMP_TURN = 360 * STILL_CLAMP / PITCH   # the cap or column stops this much further round on the thread
+STILL_PLAY = 0.15       # between the lift-out quarter and the slopes it rests on
+TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the quarter by
+STILL_NOSE = 0.8         # slope under the edges of the opening, so something sticking up is pushed down as the drawers turn
+STILL_STOP, STILL_STOP_H = 4.0, 2.0        # length and height of the ends of the three-quarter piece's front edge: they keep the lift-out quarter from sliding forward
+TALL_H = 30.8           # height of the tall drawer: it has to stay close under the still cover, or it can jump its rail
 
 # ---- Earring layer: a column on the post, and a wheel that turns on top of it ----
 COLUMN_H = 97.5         # from the end of the post to the ledge the wheel rests on: 10 cm from the bottom of the notches to the covers
@@ -310,51 +314,65 @@ def make_tray():
         t += sides(a + .4, TRAY_WALL - .8, p, q, h - .1, h + 1.6)
     return t
 
-def cover_wedge():
-    k = COVER_GAP * sqrt(2)
-    return slab([(k, 0), (200, 200 - k), (200, k - 200)], 0, 9)
+def make_tall_drawer():
+    """The tall drawer for the still cover, shut, z = 0 under it."""
+    return make_slim(TALL_H - THIN, BACK_X, -FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H)
 
-def lead_in(x0, x1, w, h):
-    """Cutter along +X, from z = 0 up: a slot of half width w and height h that opens out at its mouth and far end."""
-    c = COVER_LEAD
-    s = extrude(Plane.YZ.offset(x0) * make_face(Polyline((-w - c, -.01), (w + c, -.01), (w, c), (w, h), (-w, h), (-w, c), close=True)), x1 - x0)
-    return s + extrude(Plane.XZ.offset(-w) * make_face(Polyline((x1 - 1, -.01), (x1 + c, -.01), (x1, c), (x1 - 1, c), close=True)), 2 * w)
+def still_body():
+    """The whole round cover, z = 0 at the plate's underside. The ring at the centre is higher, to clear the housing's hub."""
+    a, t, h = SEAT_Z - HOUSE_Z - STILL_Z, STILL_T, STILL_T + STILL_RIM
+    b, k = a + STILL_CLAMP, HUB_TOP_R + .6
+    return lathe([(THREAD_R + .4, a), (POST_R + .6, a), (POST_R + .6, a + .2), (k, a + .2), (k, 0), (R - .5, 0), (R, .5), (R, h - .8), (R - .8, h),
+                  (R - RIM_W, h), (R - RIM_W, t), (HUB_R + .2, t), (HUB_R + .2, b), (THREAD_R + .4, b)])
 
-def make_cover():
-    """Lifts off one quarter. z = 0 at its underside, which rests on the tray and touches nothing else."""
-    top, a = COVER_T + COVER_SIT, COVER_IN + .2
-    c = lid_body(top, COVER_RIM) & cover_wedge()
-    c -= cyl(COVER_IN, LIP_T, 99)
-    c -= lathe([(0, -1), (a, -1), (a, 0), (LIP_R, a - LIP_R), (LIP_R, 99), (0, 99)])     # the lip slopes, so it prints without support
-    c += box(R - 4, R + TAB_L, -TAB_W / 2, TAB_W / 2, 0, top) - cyl(R - 2, -1, 99)
-    c = fillet(c.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 4.0)
-    for q in (-45, 45):         # room for the walls, and for the tongues on the tray
-        w = DIV / 2 + COVER_PLAY
-        c -= Rot(0, 0, q) * lead_in(0, 97.8, w, LID_IN + COVER_SIT + .4)
-        c -= Rot(0, 0, q) * box(97, R + 1, -w, w, -1, COVER_SIT + .4)
-    for p, q in TONGUES:
-        c -= sides(0, DIV / 2 + FRAME_GAP + TRAY_WALL + .4, p - .6, q + .6, -1, 2.0)
+def beyond(pts, r=0):
+    """The front quarter past an outline (inset from the 45 degree lines, height), and at least r from the centre."""
+    p = extrude(Plane.YZ.offset(-150) * make_face(Polyline(*pts, (300, 9), (300, -1), close=True)), 300)
+    q = (Rot(0, 0, -45) * p) & (Rot(0, 0, 45) * mirror(p, Plane.XZ)) & box(0, 200, -200, 200, -2, 10)
+    return q - cyl(r, -3, 11) if r else q
+
+def make_still_cover(support=False):
+    """Three quarters in one piece. The edges of its opening slope, and the lift-out quarter rests on them.
+    support: with the small loose piece printed under the raised ring; it falls out or peels off afterwards."""
+    t, n, s, h, edge = STILL_T, STILL_NOSE, STILL_STOP, STILL_STOP_H, R - RIM_W - 1
+    under = lambda s: [(s + t - 2 * n, -1), (s + t - 2 * n, 0), (s + t - n, n)]
+    gap = beyond([*under(0), (0, t), (0, 9)], HUB_R + .2) & cyl(edge, -2, 10)
+    gap += beyond([*under(s), (s + t - h, h), (t - h, h), (0, t), (0, 9)], edge)
+    c = still_body() - gap
+    if support:
+        a = SEAT_Z - HOUSE_Z - STILL_Z
+        p = cyl(HUB_TOP_R - .1, 0, .4)
+        for r, h in ((10.6, a - .2), (11.6, a - .2), (12.5, a - .2), (13.7, a), (14.8, a), (15.9, a), (16.9, a)):
+            p += cyl(r, 0, h) - cyl(r - .5, -1, 9)
+        for i in range(6):
+            p += Rot(0, 0, 60 * i) * box(10.2, 16.6, -.25, .25, 0, a - .4)
+        c = Compound(children=[c, p - cyl(THREAD_R + .8, -1, 9)])
     return c
 
-def make_tall_cover():
-    """Glued over a quarter with a tall drawer, which it holds down. It reaches in under the cap."""
-    l = lid_body(COVER_T, COVER_RIM) - cyl(HUB_TOP_R + .25, -1, 99)
-    for q in (-45, 45):
-        l -= Rot(0, 0, q) * box(0, 97.4, -DIV / 2 - .2, DIV / 2 + .2, -1, LID_IN + .2)
-    return l & cover_wedge()
+def make_still_front():
+    """The quarter that lifts out. Raise it 2.5 mm and pull it towards you."""
+    t, g, edge, top = STILL_T, STILL_PLAY, R - RIM_W - 1, STILL_T + STILL_RIM
+    s, h = STILL_STOP + STILL_T - STILL_STOP_H + STILL_PLAY, STILL_STOP_H
+    b = still_body() - cyl(HUB_R + .6, -2, 10)
+    c = b & cyl(edge - .2, -2, 10) & beyond([(t + 1 + g, -1), (.6 + g, t - .6), (.6 + g, 9)])
+    c += b & beyond([(s + h + 1, -1), (s, h), (s, h + .2), (s + h + .2 - top, top), (s + h + .2 - top, 9)]) - cyl(edge - .3, -2, 10)
+    tab = box(R - 4, R + TAB_L, -TAB_W / 2, TAB_W / 2, 0, t)
+    return c + fillet(tab.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 4.0) - (cyl(R - RIM_W, t, 9))
+
 
 def make_fixed():
     """The fixed-tray version, each part in its place above the housing's floor."""
     d = make_double()
     return {"double_frame": d["double_frame"], "double_low": d["double_low"],
-            "double_tray": Pos(0, 0, SHELF_Z) * make_tray(), "double_cover": Pos(0, 0, LID_Z - FLOOR - COVER_SIT) * make_cover()}
+            "double_tray": Pos(0, 0, SHELF_Z) * make_tray()}
 
 
 def make_whole():
-    """The whole organiser: three quarters with a fixed tray over a ring drawer, and one with a tall drawer. (part, quarter) -> shape"""
-    up = HOUSE_Z + FLOOR
-    w = {("foot", 0): make_foot(), ("housing", 0): Pos(0, 0, HOUSE_Z) * make_housing(), ("cap", 0): Pos(0, 0, SEAT_Z) * make_cap(),
-         ("drawer", 3): Rot(0, 0, 270) * Pos(0, 0, up) * make_drawer(), ("tall_cover", 3): Rot(0, 0, 270) * Pos(0, 0, HOUSE_Z + LID_Z) * make_tall_cover()}
+    """The drawer layer: three quarters with a fixed tray over a ring drawer, one with a tall drawer, and the still cover,
+    with its lift-out quarter over quarter 0. (part, quarter) -> shape. The cap is where the column goes."""
+    up, still = HOUSE_Z + FLOOR, Pos(0, 0, HOUSE_Z + STILL_Z)
+    w = {("foot", 0): make_foot(), ("housing", 0): Pos(0, 0, HOUSE_Z) * make_housing(), ("cap", 0): Pos(0, 0, SEAT_Z + STILL_CLAMP) * Rot(0, 0, CLAMP_TURN) * make_cap(),
+         ("tall_drawer", 3): Rot(0, 0, 270) * Pos(0, 0, up) * make_tall_drawer(), ("still_cover", 0): still * make_still_cover(), ("still_front", 0): still * make_still_front()}
     f = make_fixed()
     return w | {(k, i): Rot(0, 0, 90 * i) * Pos(0, 0, up) * v for i in range(3) for k, v in f.items()}
 
@@ -464,7 +482,7 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_cover": make_tall_cover(), "column_1_100mm": make_column(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)

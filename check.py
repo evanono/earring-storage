@@ -1,4 +1,4 @@
-"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | whole | render_whole FILE | layer [test]"""
+"""Checks: fit | slide | thread | mesh | render FILE | double | render_double FILE | fixed | render_fixed FILE | cover | whole | render_whole FILE | layer [test]"""
 import sys
 from math import degrees
 from model import *
@@ -44,44 +44,47 @@ elif mode == "double":      # the double drawer in one quarter: fit, then both d
         rest = [p[o] & box(0, 170, -99, 99, -9, 99) for o in names if o != k]
         at = lambda s, up=0.05: round(sum(vol(o, Pos(s, 0, up) * p[k]) for o in rest), 2)
         print(k, "click:", {s: at(s) for s in (1, 2, 3, 4, 5)}, "| sliding:", {s: at(s) for s in (10, 25, 40, 47)}, "| stop:", {s: at(s) for s in (49, 50, 51, 52, 53, 54, 55, 58)}, "| stop lifted:", at(54, TOP_GAP - .02), flush=True)
-elif mode == "fixed":       # the fixed tray and its cover: fit with the cap on, lifting the cover off, and the drawer below
-    p = {"foot": Pos(0, 0, -HOUSE_Z) * make_foot(), "housing": make_housing(), "cap": Pos(0, 0, SEAT_Z - HOUSE_Z) * make_cap(), **{k: Pos(0, 0, FLOOR) * v for k, v in make_fixed().items()}}
+elif mode == "fixed":       # the fixed tray: fit, and the drawer below it
+    p = {"housing": make_housing(), **{k: Pos(0, 0, FLOOR) * v for k, v in make_fixed().items()}}
     names = list(p)
     for i, a in enumerate(names):
         print(a, {b: round(vol(p[a], p[b]), 2) for b in names[i + 1:]}, flush=True)
-    on = lambda k, x, z: round(sum(vol(p[o], Pos(x, 0, z) * p[k]) for o in names if o not in (k, "foot")), 2)
-    print("cover raised with the cap on:", {z: on("double_cover", 0, z) for z in (.5, 1, 2, 2.5)}, "| pushed sideways (should clash):", {x: on("double_cover", x, .1) for x in (-1.5, 1.2)})
-    print("not quite in line, 0.3 each way:", {(x, y): round(sum(vol(p[o], Pos(x, y, .05) * p["double_cover"]) for o in names if o not in ("double_cover", "foot")), 2) for x in (0, .3) for y in (-.3, .3)})
-    hook = lambda a, x=0: round(sum(vol(p[o], Pos(HUB_TOP_R + 1 + x, 0, LID_Z + .05 + a / 12) * Rot(0, -a, 0) * Pos(-HUB_TOP_R - 1, 0, -LID_Z) * p["double_cover"]) for o in names if o not in ("double_cover", "foot")), 2)
-    print("back edge in first, front lowered from (degrees):", {a: hook(a, .3) for a in (8, 6, 4, 2, 1)})
-    beside = [Rot(0, 0, q) * p["double_cover"] for q in (90, -90)]
-    print("cover raised 2 and pulled out:", {x: round(on("double_cover", x, 2) + sum(vol(o, Pos(x, 0, 2) * p["double_cover"]) for o in beside), 2) for x in (0, 5, 20, 50, 90)})
-    print("drawer below, sliding:", {x: on("double_low", x, .05) for x in (10, 25, 40, 47)}, "| stop:", on("double_low", 53, .05), "| cover touches a cover next to it:", round(vol(p["double_cover"], Rot(0, 0, 90) * p["double_cover"]), 2))
-elif mode == "whole":       # three double quarters and a tall one: total overlap with everything else, should all be 0
+    on = lambda x: round(sum(vol(p[o], Pos(x, 0, .05) * p["double_low"]) for o in names if o != "double_low"), 2)
+    print("drawer below, sliding:", {x: on(x) for x in (10, 25, 40, 47)}, "| stop:", on(53))
+elif mode == "cover":       # the still cover: turning under it, and lifting out its front quarter
+    w = make_whole(); s, f = w["still_cover", 0], w["still_front", 0]
+    print("cover:", {f"{k} {i}": round(vol(s, v), 2) for (k, i), v in w.items() if k in ("foot", "housing", "cap", "still_front")})
+    print("housing and drawers turned:", {a: round(sum(vol(Rot(0, 0, a) * v, s) + vol(Rot(0, 0, a) * v, Pos(0, 0, -.15) * f) for (k, i), v in w.items() if k in ("housing", "double_tray", "tall_drawer")), 2) for a in (0, 20, 45, 70)}, flush=True)
+    print("front quarter, settled 0.14:", round(vol(Pos(0, 0, -.14) * f, s), 2), "| rests on the slopes 0.3 down (should clash):", round(vol(Pos(0, 0, -.3) * f, s), 1), "| bumped forward (should clash):", {x: round(vol(Pos(x, 0, -.1) * f, s), 2) for x in (.5, 1, 3)})
+    print("front quarter raised 2.3 and pulled out:", {x: round(vol(Pos(x, 0, 2.3) * f, s) + vol(Pos(x, 0, 2.3) * f, w["cap", 0]), 2) for x in (0, 1, 3, 10, 40, 80)})
+    h, d = make_housing(), Pos(0, 0, FLOOR) * make_tall_drawer()
+    print("tall drawer sliding:", {x: round(vol(h, Pos(x, 0, .05) * d), 2) for x in (10, 30, 48)}, "| click:", round(vol(h, Pos(3, 0, .05) * d), 2), "| stop:", round(vol(h, Pos(54, 0, .05) * d), 2), "| stop when lifted to the cover:", round(vol(h, Pos(54, 0, STILL_Z - FLOOR - TALL_H) * d), 2))
+elif mode == "whole":       # the drawer layer: total overlap with everything else, should all be 0
     w = make_whole()
-    near = lambda a, b: a[1] == b[1] or (a[1] - b[1]) % 4 in (1, 3) or "foot" in (a[0], b[0]) or "housing" in (a[0], b[0]) or "cap" in (a[0], b[0])
+    near = lambda a, b: a[1] == b[1] or (a[1] - b[1]) % 4 in (1, 3) or "foot" in (a[0], b[0]) or "housing" in (a[0], b[0]) or "cap" in (a[0], b[0]) or "still" in a[0] + b[0]
     print({f"{a[0]} {a[1]}": round(sum(vol(w[a], w[b]) for b in w if b != a and near(a, b)), 2) for a in w if a[0] not in ("foot", "housing", "cap")})
-    out = Rot(0, 0, 270) * Pos(TRAVEL - 1, 0, 0) * Rot(0, 0, 90) * w["drawer", 3]
-    print("tall drawer open:", round(sum(vol(out, w[b]) for b in w if b != ("drawer", 3)), 2))
+    out = Rot(0, 0, 270) * Pos(TRAVEL - 1, 0, 0) * Rot(0, 0, 90) * w["tall_drawer", 3]
+    print("tall drawer open:", round(sum(vol(out, w[b]) for b in w if b != ("tall_drawer", 3)), 2))
 elif mode == "layer":       # the first earring layer on the stand
     test = "test" in sys.argv   # "layer test": with the slim test column
-    w, ledge = make_whole(), SEAT_Z + (TEST_COLUMN_H if test else COLUMN_H)
-    c, h = Pos(0, 0, SEAT_Z) * (Compound(children=list(make_test_column().values())) if test else make_column()), Pos(0, 0, ledge) * make_wheel()
-    cap, foot = Pos(0, 0, ledge + WHEEL_H + SPIN_GAP) * make_cap(), w["foot", 0]
-    print("column:", {f"{k} {i}": round(vol(c, v), 2) for (k, i), v in w.items() if k in ("foot", "housing", "double_cover", "tall_cover")}, "| wheel:", round(vol(c, h), 2), "| cap:", round(vol(cap, c) + vol(cap, h), 2))
+    w, ledge = make_whole(), SEAT_Z + STILL_CLAMP + (TEST_COLUMN_H if test else COLUMN_H)
+    c, h = Pos(0, 0, SEAT_Z + STILL_CLAMP) * Rot(0, 0, CLAMP_TURN) * (Compound(children=list(make_test_column().values())) if test else make_column()), Pos(0, 0, ledge) * make_wheel()
+    turn = Rot(0, 0, CLAMP_TURN)
+    cap, foot = Pos(0, 0, ledge + WHEEL_H + SPIN_GAP) * turn * make_cap(), w["foot", 0]
+    print("column:", {f"{k} {i}": round(vol(c, v), 2) for (k, i), v in w.items() if k in ("foot", "housing", "still_cover", "still_front")}, "| wheel:", round(vol(c, h), 2), "| cap:", round(vol(cap, c) + vol(cap, h), 2))
     print("column unscrewing:", {a: round(vol(foot, Pos(0, 0, PITCH * a / 360) * Rot(0, 0, a) * c), 3) for a in (90, 360, 900)}, "| wheel turned:", {a: round(vol(c, Rot(0, 0, a) * h), 3) for a in (7, 20)})
     if test:
         a, b = make_test_column().values()
         print("test column's own joint:", round(vol(a, b), 3), "| unscrewing:", {q: round(vol(a, Pos(0, 0, PITCH * q / 360) * Rot(0, 0, q) * b), 3) for q in (90, 360, 900)})
-    print("cover raised 2 and pulled out under the column:", {x: round(vol(c, Pos(x, 0, 2) * w["double_cover", 0]), 2) for x in (0, 3, 10, 30)})
-    top = max(v.bounding_box().max.Z for (k, i), v in w.items() if "cover" in k)
+    print("front quarter raised 2.3 and pulled out under the column:", {x: round(vol(c, Pos(x, 0, 2.3) * w["still_front", 0]), 2) for x in (0, 3, 10, 30)})
+    top = max(v.bounding_box().max.Z for (k, i), v in w.items() if "still" in k)
     print(f"notches hold at z {ledge + WHEEL_H - SLOT_DEEP:.1f}, covers end at {top:.1f}: 50 mm earrings leave {ledge + WHEEL_H - SLOT_DEEP - 50 - top:.0f} mm for a hand; total height {ledge + WHEEL_H + SPIN_GAP + 28:.0f}")
 elif mode == "render_whole":
     import pyvista as pv
     def mesh(p):
         v, t = p.tessellate(0.05, 0.2)
         return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
-    col = {"double_tray": "#a9d4ec", "double_low": "#f2c1c8", "drawer": "#b99678", "foot": "#f1f0ec", "cap": "#f1f0ec", "double_frame": "#f1f0ec"}
+    col = {"double_tray": "#a9d4ec", "double_low": "#f2c1c8", "tall_drawer": "#b99678", "foot": "#f1f0ec", "cap": "#f1f0ec", "double_frame": "#f1f0ec"}
     m = {k: mesh(v) for k, v in make_whole().items()}
     pl = pv.Plotter(off_screen=True, shape=(1, 2), window_size=(2400, 1100), border=False)
     def view(c, move, hide, cam, focus, zoom):
@@ -94,7 +97,7 @@ elif mode == "render_whole":
         pl.camera_position = [tuple(700 * a + b for a, b in zip(cam, focus)), focus, (0, 0, 1)]
         pl.camera.zoom(zoom)
     view(0, {}, (), (.55, -.6, .5), (0, 0, 20), 1.75)
-    view(1, {("double_low", 0): (48, 0), ("drawer", 3): (50, 0), ("double_cover", 0): (75, 4)}, [("double_cover", 1), ("double_cover", 0), ("double_cover", 2)], (.5, -.5, .95), (15, -15, 20), 1.45)
+    view(1, {("double_low", 0): (48, 0), ("tall_drawer", 3): (50, 0), ("still_front", 0): (75, 4)}, [("still_cover", 0), ("still_front", 0)], (.5, -.5, .95), (15, -15, 20), 1.45)
     pl.screenshot(sys.argv[2])
 elif mode == "thread":
     near = cyl(21, SEAT_Z - 3, SEAT_Z + 60)
@@ -116,7 +119,7 @@ elif mode in ("render_double", "render_fixed"):
         return pv.PolyData.from_regular_faces([tuple(q) for q in v], t)
     fixed = mode == "render_fixed"
     d = make_fixed() if fixed else make_double()
-    col = {"housing": "#e4e4e0", "lid": "#e4e4e0", "double_frame": "#f1f0ec", "double_shelf": "#f1f0ec", "double_low": "#f2c1c8", "double_high": "#a9d4ec", "double_tray": "#a9d4ec", "double_cover": "#dfe8ec", "cap": "#f1f0ec", "foot": "#f1f0ec"}
+    col = {"housing": "#e4e4e0", "lid": "#e4e4e0", "double_frame": "#f1f0ec", "double_shelf": "#f1f0ec", "double_low": "#f2c1c8", "double_high": "#a9d4ec", "double_tray": "#a9d4ec", "cap": "#f1f0ec", "foot": "#f1f0ec"}
     house, lid = mesh(make_housing()), mesh(Pos(0, 0, LID_Z) * make_lid())
     def parts(low, high, up=(0, 0, 0, 0)):
         m = {"double_frame": (0, up[0]), "double_shelf": (0, up[1]), "double_low": (low, up[2]), "double_high": (high, up[3])}
@@ -133,11 +136,11 @@ elif mode in ("render_double", "render_fixed"):
     if fixed:
         ends = {"foot": mesh(Pos(0, 0, -HOUSE_Z) * make_foot()), "cap": mesh(Pos(0, 0, SEAT_Z - HOUSE_Z) * make_cap())}
         def show(low, *up):
-            return {"housing": house, **{k: mesh(Pos(low if k == "double_low" else 0, 0, FLOOR + z) * d[k]) for k, z in zip(("double_frame", "double_low", "double_tray", "double_cover"), up)}}
-        view(0, 0, {**ends, **show(0, 0, 0, 0, 0)}, (.9, .3, .5), (10, 0, 20), 1.6)
-        view(0, 1, {**ends, **show(48, 0, 0, 0, 60)}, (.8, .3, .7), (30, 0, 35), 1.4)
-        view(1, 0, show(0, 30, 62, 95, 135), (.8, .3, .4), (40, 0, 75), 1.4)
-        view(1, 1, show(0, 0, 0, 0, 0), (0, -1, 0), (60, 0, 17), 4.2, clip="-y")
+            return {"housing": house, **{k: mesh(Pos(low if k == "double_low" else 0, 0, FLOOR + z) * d[k]) for k, z in zip(("double_frame", "double_low", "double_tray"), up)}}
+        view(0, 0, {**ends, **show(0, 0, 0, 0)}, (.9, .3, .5), (10, 0, 20), 1.6)
+        view(0, 1, {**ends, **show(48, 0, 0, 0)}, (.8, .3, .7), (30, 0, 35), 1.4)
+        view(1, 0, show(0, 30, 65, 100), (.8, .3, .4), (40, 0, 75), 1.4)
+        view(1, 1, show(0, 0, 0, 0), (0, -1, 0), (60, 0, 17), 4.2, clip="-y")
         pl.screenshot(sys.argv[2]); sys.exit()
     view(0, 0, {**parts(0, 0), "lid": lid}, (.9, .3, .35), (20, 0, 15), 1.8)
     view(0, 1, parts(48, 25), (.7, .35, .8), (30, 0, 15), 1.7)

@@ -16,7 +16,6 @@ PLATES = {
     "pink_2_ring_drawers": [("double_low", 0, 0, 0), ("double_low", 0, 1, 0)],
     "blue_2_necklace_trays": [("double_tray", 0, 0, 0), ("double_tray", 0, 1, 0)],
     "white_2_frames_USE_BRIM": [("double_frame", 0, 0, 0), ("double_frame", 0, 1, 0)],
-    "clear_2_double_covers_1_tall_cover": [("double_cover", 0, 0, 0), ("double_cover", 0, 1, 0), ("tall_cover", 1, 0, 1)],
 }
 
 
