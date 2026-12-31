@@ -79,7 +79,7 @@ With three upper layers and no jewellery, the estimated sideways push at the top
 - **Column:** `column_1.stl` screws onto the foot's post in place of the cap. It stays still.
 - **Wheel:** `wheel_1.stl` drops over the top of the column and turns on it. It has 72 notches round the rim and 7 on each of its six arms, for earring hooks and stud posts. The cap screws on above it.
 - **Room:** earrings up to 5 cm hang with about 4 cm under them for a hand. `COLUMN_H` changes that.
-- **Test first:** `TEST_notches.stl` has notches of 2.0, 2.6 and 3.2 mm. The wheel has 2.6 mm (`SLOT_W`).
+- **Notch width:** 2.6 mm (`SLOT_W`), chosen by trying real earrings on `TEST_notches.stl`, which has notches of 2.0, 2.6 and 3.2 mm.
 
 ## Grip pads
 
@@ -99,11 +99,10 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `drawer.stl` | 1 | about 1 h 20 min | about 40 g | Latte brown tall drawer |
 | `double_cover.stl` | 3 | about 40 min | about 17 g | Clear |
 | `tall_cover.stl` | 1 | about 40 min | about 17 g | Clear, glued on |
-| `TEST_notches.stl` | 1 | **18 min** | about 3 g | Print before the wheel; time from the printer |
 | `column_1.stl` | 1 | about 1 h 10 min | about 32 g | 5 walls and a 5 mm brim |
 | `wheel_1.stl` | 1 | about 2 h 5 min | about 26 g | |
 
-The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 3 h 40 min and 60 g.
+The drawers and covers come to about 9 hours and 230 g, and the earring layer to about 3 h 15 min and 58 g.
 
 **One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
 
@@ -126,6 +125,7 @@ The clear plate has two of the three double covers. Print one double cover on it
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl`, `double_low.stl`, `double_tray.stl` | 1 of each | see above | see above |
+| `TEST_notches.stl` | 1 | 18 min | about 3 g |
 | `TEST_rail.stl` | 1 | 38 min | 16 g |
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |
