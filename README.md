@@ -99,7 +99,7 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `drawer.stl` | 1 | about 1 h 20 min | about 40 g | Latte brown tall drawer |
 | `double_cover.stl` | 3 | about 40 min | about 17 g | Clear |
 | `tall_cover.stl` | 1 | about 40 min | about 17 g | Clear, glued on |
-| `TEST_notches.stl` | 1 | about 25 min | about 3 g | Print before the wheel |
+| `TEST_notches.stl` | 1 | **18 min** | about 3 g | Print before the wheel; time from the printer |
 | `column_1.stl` | 1 | about 1 h 10 min | about 32 g | 5 walls and a 5 mm brim |
 | `wheel_1.stl` | 1 | about 2 h 5 min | about 26 g | |
 
