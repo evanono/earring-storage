@@ -12,9 +12,9 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Printed:** the housing.
 - **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
 - **Printed:** the foot. It is in place.
-- **Tested with real prints:** the space under the first earring wheel, with a test column. 10 cm feels right, so the final column has that height. It is not printed yet.
+- **Tested with a real print:** the first earring layer, with 10 cm from the notches to the covers. It works well.
 - **Decided:** the necklace trays stay fixed, the ring drawers slide out, and one still cover goes over everything (below). The cover and the taller tall drawer are designed but not printed yet.
-- **Next:** the other quarters, the final column, and the cover in transparent filament. The list under [Printing](#printing) has every part, with times.
+- **Next:** the other quarters, and the cover in transparent filament. The list under [Printing](#printing) has every part, with times.
 
 ## Layer 1
 
@@ -107,10 +107,8 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 | `tall_drawer.stl` | 1 | about 1 h 25 min | about 42 g | Latte brown |
 | `still_cover.stl` | 1 | about 2 h 20 min | about 86 g | Clear, 100% infill so no pattern shows |
 | `still_front.stl` | 1 | about 50 min | about 27 g | Clear, 100% infill |
-| `wheel_1.stl` | 1 | about 1 h 35 min | about 26 g |  |
-| `column_1_100mm.stl` | 1 | about 2 h 20 min | about 34 g | 5 walls and a 5 mm brim |
 
-The drawers and cover come to about 9 h 30 min and 275 g, and the earring layer to about 4 hours and 60 g.
+The drawers and cover come to about 9 h 30 min and 275 g.
 
 **One plate for each colour.** The files in `print/plates/` hold the drawer parts still to print, with each part a separate object:
 
@@ -132,6 +130,8 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl`, `double_low.stl`, `double_tray.stl` | 1 of each | see above | see above |
+| `column_1_100mm.stl` | 1, with 5 walls and a 5 mm brim | about 2 h 20 min | about 34 g |
+| `wheel_1.stl` | 1 | about 1 h 35 min | about 26 g |
 | `TEST_notches.stl` | 1 | 18 min | about 3 g |
 | `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g |
 | `TEST_rail.stl` | 1 | 38 min | 16 g |
