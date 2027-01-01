@@ -91,7 +91,7 @@ TALL_H = 30.8           # height of the tall drawer: it has to stay close under 
 
 # ---- Earring layer: a column on the post, and a wheel that turns on top of it ----
 COLUMN_H = 97.5         # from the end of the post to the ledge the wheel rests on: 10 cm from the bottom of the notches to the covers
-COLUMN_2_H = 75.5       # the second column: 5 cm earrings on the second wheel end 3 cm above the first wheel
+COLUMN_2_H = 61.5       # the second column: the layer is 7 cm tall, and 5 cm earrings on it end 1.6 cm above the first wheel
 COLUMN_3_H = 64.5       # the third column, under the hook wheel: 5 cm hoops end 2 cm above the second wheel
 TEST_COLUMN_H = 97.5     # the test column: the same height
 WHEEL_R, WHEEL_H, WHEEL_RIM = 92.0, 8.0, 3.4    # outside, height, and thickness of the rim
@@ -520,11 +520,11 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2_70mm": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)
-        fine = k in ("foot", "cap", "TEST_post", "column_1_100mm", "column_2", "column_3", "TEST_column_100mm")        # a coarser mesh leaves little steps on the threads
+        fine = k in ("foot", "cap", "TEST_post", "column_1_100mm", "column_2_70mm", "column_3", "TEST_column_100mm")        # a coarser mesh leaves little steps on the threads
         export_stl(v, str(OUT / f"{k}.stl"), tolerance=0.002 if fine else 0.02, angular_tolerance=0.1 if fine else 0.15)
         s = v.bounding_box().size
         print(f"{k:12s} {s.X:6.1f} x {s.Y:6.1f} x {s.Z:5.1f}  {v.volume / 1000:6.1f} cm3  solids {len(v.solids())}")
