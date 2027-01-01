@@ -67,7 +67,8 @@ THIN = 1.4              # drawer floor; it is thicker only over the rail
 SHELF_T = 2.0
 FRAME_T, FRAME_GAP = 1.6, 0.3   # side walls of the frame and shelf, and their gap to the housing
 ARC_T = 1.2             # joins the frame's sides round the hub
-FIN_T, FIN_L, FIN_Y = 3.2, 9.0, 12.0    # pinch handles, and how far each is from the middle, so you never grab both
+FIN_T, FIN_L = 3.2, 9.0         # pinch handles
+FIN_Y, HIGH_FIN_Y = 0.0, 12.0   # how far they are from the middle: on the lower and tall drawers, and on the sliding upper drawer
 
 GRID_T = 1.4            # small walls that divide the compartments; 0 for none
 NECK_R, NECK_A = (52.0, 74.5), 21.5     # necklaces, 8 cells: curved walls this far from the centre, and a wall this many
@@ -299,13 +300,13 @@ def make_slim(inside, back, fin_y, arcs=(), angle=0, side=DIV / 2 + FRAME_GAP + 
 
 def make_drawer():
     """The tall drawer, shut, z = 0 under it: the lower double drawer's compartments and handle at the full height."""
-    return make_slim(DRAWER_H - THIN, BACK_X, -FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H)
+    return make_slim(DRAWER_H - THIN, BACK_X, FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H)
 
 def make_double():
     """The four parts, each in its place above the housing's floor."""
     return {"double_frame": make_frame(), "double_shelf": Pos(0, 0, SHELF_Z) * make_shelf(),
-            "double_low": make_slim(LOW_IN, LOW_BACK, -FIN_Y, RING_R),
-            "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, FIN_Y, NECK_R, NECK_A)}
+            "double_low": make_slim(LOW_IN, LOW_BACK, FIN_Y, RING_R),
+            "double_high": Pos(0, 0, HIGH_Z) * make_slim(HIGH_IN, BACK_X, HIGH_FIN_Y, NECK_R, NECK_A)}
 
 
 def make_tray():
@@ -323,7 +324,7 @@ def make_tray():
 
 def make_tall_drawer():
     """The tall drawer for the still cover, shut, z = 0 under it."""
-    return make_slim(TALL_H - THIN, BACK_X, -FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H)
+    return make_slim(TALL_H - THIN, BACK_X, FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H)
 
 def still_body():
     """The whole round cover, z = 0 at the plate's underside. The ring at the centre is higher, to clear the housing's hub."""

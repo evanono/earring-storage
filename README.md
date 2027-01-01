@@ -49,7 +49,7 @@ Two shallow drawers in place of one tall one. They drop into the housing as it i
 - **Lower drawer, for rings:** 13.2 mm deep inside, four compartments. It opens 50 mm.
 - **Upper drawer, for necklaces:** 10 mm deep inside, with a grid of eight cells so chains don't tangle. It opens 52 mm.
 - **Frame and shelf:** the frame stands on the housing's floor and the shelf locks onto it. The shelf has the same rail as the housing.
-- **Handles:** a small fin on each front to pinch, set apart so you don't grab both.
+- **Handles:** a small fin on each front to pinch. The lower one is in the middle and the upper one 12 mm to the side, so you don't grab both.
 
 To fit it, put a strip of thin double-sided tape on the outside of the frame's two side walls and lower it in. Tape the shelf's sides too, then press it onto the frame. Slide in the drawers. The upper drawer needs the lid on, or it can tip when it is open.
 
@@ -123,12 +123,12 @@ Updated 1 January 2027. Times are estimates for these settings, including the pr
 
 | | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|---|
-| 1 | `print/plates/pink_2_ring_drawers.3mf` | Two ring drawers | 1 plate | 1 h 40 min | 49 g | Milky pink |
+| 1 | `print/plates/pink_2_ring_drawers.3mf` | Two ring drawers | 1 plate | 1 h 40 min | 49 g | Milky pink. Handle in the middle since 1 January 2027; the drawer printed before has it to one side. To replace that one too, print `print/plates/pink_3_ring_drawers.3mf` instead: three drawers, 2 h 25 min, 73 g |
 | 2 | `print/TEST_hooks.stl` | Test of three hook widths | 1 | 20 min | 2 g | Any colour. Try it before number 8 |
 | 3 | `print/column_2_70mm.stl` | Column for the second earring layer | 1 | 1 h 45 min | 26 g | White, **5 walls and a 5 mm brim** |
 | 4 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim** |
 | 5 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
-| 6 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown |
+| 6 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
 | 7 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
 | 8 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 40 min | 31 g | White. Made with 4 mm hooks; wait for the test |
 
@@ -143,7 +143,7 @@ Together that is about 11 h 30 min and 245 g.
 
 Together that is about 3 h 10 min and 115 g.
 
-**About the plates.** Each `.3mf` file holds all the copies you still need in that colour, as separate objects, so you don't also need the single files (`double_frame.stl`, `double_tray.stl`, `double_low.stl`).
+**About the plates.** Each `.3mf` file holds the copies you still need in that colour, as separate objects (for pink, choose one of the two files), so you don't also need the single files (`double_frame.stl`, `double_tray.stl`, `double_low.stl`).
 
 ![Plates](preview_plates.png)
 
@@ -157,7 +157,7 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl` | 1, with a brim | about 25 min | about 5 g |
-| `double_low.stl` | 1 | about 55 min | about 24 g |
+| `double_low.stl` | 1, with the older off-centre handle | about 55 min | about 24 g |
 | `double_tray.stl` | 1 | about 1 h 10 min | about 29 g |
 | `column_1_100mm.stl` | 1, with 5 walls and a 5 mm brim | about 2 h 20 min | about 34 g |
 | `wheel_1.stl` | 2, one for each earring layer | about 1 h 30 min | about 26 g |
@@ -278,6 +278,7 @@ uv run python check.py render preview.png   # update the picture
 | The drawers slip off the rail when lifted | `RAIL_H` and `GROOVE_H`, by the same amount |
 | You want labels on the tall drawers, for example 4 or A | `LABELS`; symbols are drawn in `SYMBOLS` |
 | You want deeper drawers | `DRAWER_H` |
+| You want the drawer handles away from the middle | `FIN_Y`; `HIGH_FIN_Y` for the sliding upper drawer |
 | You want a deeper lower or upper double drawer | `LOW_IN`, `HIGH_IN`: together at most 23.2 |
 | You want bigger or no necklace cells | `NECK_R`, `NECK_A`; `GRID_T = 0` for none |
 | You want other ring compartments, in the low and tall drawers | `RING_R` |

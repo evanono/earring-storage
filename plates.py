@@ -14,6 +14,7 @@ HERE = Path(__file__).parent / "print"
 # name: [(file, quarter turns, column, row)]
 PLATES = {
     "pink_2_ring_drawers": [("double_low", 0, 0, 0), ("double_low", 0, 1, 0)],
+    "pink_3_ring_drawers": [("double_low", 0, 0, 0), ("double_low", 0, 1, 0), ("double_low", 1, 0, 1)],
     "blue_2_necklace_trays": [("double_tray", 0, 0, 0), ("double_tray", 0, 1, 0)],
     "white_2_frames_USE_BRIM": [("double_frame", 0, 0, 0), ("double_frame", 0, 1, 0)],
 }
