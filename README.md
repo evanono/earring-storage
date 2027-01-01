@@ -123,25 +123,25 @@ Updated 1 January 2027. Times are estimates for these settings, including the pr
 
 | | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|---|
-| 1 | `print/TEST_hooks.stl` | Test of three hook widths | 1 | 20 min | 2 g | Any colour. Try it before number 7 |
-| 2 | `print/column_2_70mm.stl` | Column for the second earring layer | 1 | 1 h 45 min | 26 g | White, **5 walls and a 5 mm brim** |
-| 3 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim** |
-| 4 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
-| 5 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown |
-| 6 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
-| 7 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 40 min | 31 g | White. Made with 4 mm hooks; wait for the test |
+| 1 | `print/plates/pink_2_ring_drawers.3mf` | Two ring drawers | 1 plate | 1 h 40 min | 49 g | Milky pink |
+| 2 | `print/TEST_hooks.stl` | Test of three hook widths | 1 | 20 min | 2 g | Any colour. Try it before number 8 |
+| 3 | `print/column_2_70mm.stl` | Column for the second earring layer | 1 | 1 h 45 min | 26 g | White, **5 walls and a 5 mm brim** |
+| 4 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim** |
+| 5 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
+| 6 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown |
+| 7 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
+| 8 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 40 min | 31 g | White. Made with 4 mm hooks; wait for the test |
 
-Together that is about 9 h 50 min and 195 g.
+Together that is about 11 h 30 min and 245 g.
 
-**Waiting for filament:**
+**Waiting for transparent filament:**
 
 | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|
-| `print/plates/pink_2_ring_drawers.3mf` | Two ring drawers | 1 plate | 1 h 40 min | 49 g | Milky pink |
 | `print/still_cover.stl` | Three-quarter cover | 1 | 2 h 20 min | 86 g | Transparent, **100% infill** so no pattern shows |
 | `print/still_front.stl` | Front quarter of the cover | 1 | 50 min | 27 g | Transparent, **100% infill** |
 
-Together that is about 4 h 50 min and 160 g.
+Together that is about 3 h 10 min and 115 g.
 
 **About the plates.** Each `.3mf` file holds all the copies you still need in that colour, as separate objects, so you don't also need the single files (`double_frame.stl`, `double_tray.stl`, `double_low.stl`).
 
