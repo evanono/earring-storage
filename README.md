@@ -4,7 +4,7 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 
 ![Preview](preview.png)
 
-## Status (1 January 2027)
+## Status (2 January 2027)
 
 - **Tested with a real print:** the screw joint, the turning, and the drawer's click and stop.
 - **Changed after that test:** the slider could be lifted off its rail too easily, so the rail is now 2.6 mm high instead of 1.8.
@@ -13,6 +13,7 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
 - **Printed:** the foot. It is in place.
 - **Tested with a real print:** the first earring layer, with 10 cm from the notches to the covers. It works well.
+- **Printed:** the second earring layer and the pink ring drawers.
 - **Decided:** the necklace trays stay fixed, the ring drawers slide out, and one still cover goes over everything (below). The cover and the taller tall drawer are designed but not printed yet.
 - **Next:** the other quarters, and the cover in transparent filament. The list under [Still to print](#still-to-print) has every part, with times.
 
@@ -93,7 +94,7 @@ Without jewellery, the estimated sideways push at the top that tips the stand is
 
 ![Second earring layer](preview_layer2.png)
 
-`column_2_70mm.stl` screws onto the first column in place of the cap, and a second `wheel_1.stl` turns on top of it. The layer is 7 cm tall, for short and medium earrings: 5 cm ones end 1.6 cm above the first wheel. The stand is then 25 cm tall. `COLUMN_2_H` changes the height. The wheel is printed, the column not yet.
+`column_2_70mm.stl` screws onto the first column in place of the cap, and a second `wheel_1.stl` turns on top of it. The layer is 7 cm tall, for short and medium earrings: 5 cm ones end 1.6 cm above the first wheel. The stand is then 25 cm tall. `COLUMN_2_H` changes the height. Printed.
 
 Put the coins in the foot before you add this layer; see [Weight in the foot](#weight-in-the-foot).
 
@@ -117,24 +118,22 @@ Bambu Lab P2S, 0.4 mm nozzle, 0.20 mm Standard, PETG, **supports off**. The file
 
 ### Still to print
 
-Updated 1 January 2027. Times are estimates for these settings, including the printer's warm-up. Small parts have come out within a few minutes of them; large flat parts can finish up to 20% sooner. Bambu Studio shows the exact time after slicing.
+Updated 2 January 2027. Times are estimates for these settings, including the printer's warm-up. Small parts have come out within a few minutes of them; large flat parts can finish up to 20% sooner. Bambu Studio shows the exact time after slicing.
 
 **Ready to print now,** in the suggested order:
 
 | | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|---|
-| 1 | `print/plates/pink_2_ring_drawers.3mf` | Two ring drawers | 1 plate | 1 h 40 min | 49 g | Milky pink. Handle in the middle since 1 January 2027; the drawer printed before has it to one side. To replace that one too, print `print/plates/pink_3_ring_drawers.3mf` instead: three drawers, 2 h 25 min, 73 g |
-| 2 | `print/TEST_hooks.stl` | Test of three hook widths | 1 | 20 min | 2 g | Any colour. Try it before number 8 |
-| 3 | `print/column_2_70mm.stl` | Column for the second earring layer | 1 | 1 h 45 min | 26 g | White, **5 walls and a 5 mm brim** |
-| 4 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim** |
-| 5 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
-| 6 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
-| 7 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
-| 8 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 40 min | 31 g | White. Made with 4 mm hooks; wait for the test |
+| 1 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
+| 2 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
+| 3 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
+| 4 | `print/TEST_hooks.stl` | Test of three hook widths | 1 | 20 min | 2 g | Any colour. Try it before number 6 |
+| 5 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
+| 6 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 40 min | 31 g | White. Made with 4 mm hooks; wait for the test |
 
-Together that is about 11 h 30 min and 245 g.
+Together that is about 8 h 5 min and 170 g.
 
-**Waiting for transparent filament:**
+**Waiting for transparent filament,** to print after the blue trays:
 
 | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|
@@ -143,7 +142,7 @@ Together that is about 11 h 30 min and 245 g.
 
 Together that is about 3 h 10 min and 115 g.
 
-**About the plates.** Each `.3mf` file holds the copies you still need in that colour, as separate objects (for pink, choose one of the two files), so you don't also need the single files (`double_frame.stl`, `double_tray.stl`, `double_low.stl`).
+**About the plates.** Each `.3mf` file holds the copies you still need in that colour, as separate objects, so you don't also need the single files (`double_frame.stl`, `double_tray.stl`, `double_low.stl`).
 
 ![Plates](preview_plates.png)
 
@@ -157,9 +156,10 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `housing.stl` | 1 | 2 h 38 min | 103 g |
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl` | 1, with a brim | about 25 min | about 5 g |
-| `double_low.stl` | 1, with the older off-centre handle | about 55 min | about 24 g |
+| `double_low.stl` | 3 | about 55 min | about 24 g |
 | `double_tray.stl` | 1 | about 1 h 10 min | about 29 g |
 | `column_1_100mm.stl` | 1, with 5 walls and a 5 mm brim | about 2 h 20 min | about 34 g |
+| `column_2_70mm.stl` | 1, with 5 walls and a 5 mm brim | about 1 h 45 min | about 26 g |
 | `wheel_1.stl` | 2, one for each earring layer | about 1 h 30 min | about 26 g |
 | `TEST_notches.stl` | 1 | 18 min | about 3 g |
 | `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g |
