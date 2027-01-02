@@ -139,13 +139,12 @@ Updated 2 January 2027. Times are estimates for these settings, including the pr
 
 | | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|---|
-| 1 | `print/TEST_hook_dip.stl` | Test of the dip on the long hooks | 1 | 20 min | 1 g | Any colour. Try it with your thickest pair of hoops before number 5 |
+| 1 | `print/TEST_hook_dip.stl` | Test of the dip on the long hooks | 1 | 20 min | 1 g | Any colour. Try it with your thickest pair of hoops before number 4 |
 | 2 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
-| 3 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Changed on 2 January 2027: firmer click, and the handle in the middle |
-| 4 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
-| 5 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 28 g | White. Changed on 2 January 2027: long and short hooks in turn, with the dip |
+| 3 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
+| 4 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 28 g | White. Changed on 2 January 2027: long and short hooks in turn, with the dip |
 
-Together that is about 5 h 45 min and 110 g.
+Together that is about 4 h 20 min and 67 g.
 
 **Waiting for transparent filament:**
 
@@ -172,6 +171,7 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `double_frame.stl` | 1, with a brim | about 25 min | about 5 g |
 | `double_low.stl` | 3 | about 55 min | about 24 g |
 | `double_tray.stl` | 3, the earlier version with raised studs; no need to reprint | about 1 h 10 min | about 29 g |
+| `tall_drawer.stl` | 1 | about 1 h 25 min | about 42 g |
 | `column_1_100mm.stl` | 1, with 5 walls and a 5 mm brim | about 2 h 20 min | about 34 g |
 | `column_2_70mm.stl` | 1, with 5 walls and a 5 mm brim | about 1 h 45 min | about 26 g |
 | `wheel_1.stl` | 2, one for each earring layer | about 1 h 30 min | about 26 g |
