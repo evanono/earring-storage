@@ -106,7 +106,10 @@ A wheel with 24 upturned hooks, for hoops, rings and bracelets. `column_3.stl` s
 
 - **Room:** hoops of 5 cm end 2 cm above the second wheel, and stiff bracelets up to 7 cm across just clear it. Hang a long chain bracelet over two hooks. The hooks are 24 mm apart, so give large hoops every second one.
 - **Height:** the whole stand is then 32.2 cm tall. `COLUMN_3_H` changes it.
-- **Test first:** `TEST_hooks.stl` has hooks 3, 4 and 5 mm wide. The wheel has 4 mm (`HOOK_W`).
+- **Hook width:** 3 mm (`HOOK_W`), chosen by trying real earrings on `TEST_hooks.stl`, which has hooks 3, 4 and 5 mm wide. Narrow loops fit over it.
+- **Hook length, still to choose:** `TEST_hook_reach.stl` has hooks that stick out 9.5, 11.5, 14 and 17 mm, marked with one to four dots. The longest is the same as on the first test piece. `HOOK_REACH` sets the room between the rim and the tip: 2.8, 4.8, 7.5 or 10.5 mm.
+
+![Hook length test](preview_hook_test.png)
 
 ## Grip pads
 
@@ -124,14 +127,14 @@ Updated 2 January 2027. Times are estimates for these settings, including the pr
 
 | | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|---|
-| 1 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
-| 2 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
-| 3 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
-| 4 | `print/TEST_hooks.stl` | Test of three hook widths | 1 | 20 min | 2 g | Any colour. Try it before number 6 |
+| 1 | `print/TEST_hook_reach.stl` | Test of four hook lengths | 1 | 20 min | 3 g | Any colour. It decides the hook wheel |
+| 2 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
+| 3 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
+| 4 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
 | 5 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
-| 6 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 40 min | 31 g | White. Made with 4 mm hooks; wait for the test |
+| 6 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 29 g | White. **Don't print yet:** the hooks are 3 mm wide now, but their length waits for number 1 |
 
-Together that is about 8 h 5 min and 170 g.
+Together that is about 8 h and 170 g.
 
 **Waiting for transparent filament,** to print after the blue trays:
 
@@ -163,6 +166,7 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `wheel_1.stl` | 2, one for each earring layer | about 1 h 30 min | about 26 g |
 | `TEST_notches.stl` | 1 | 18 min | about 3 g |
 | `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g |
+| `TEST_hooks.stl` | 1 | about 20 min | about 2 g |
 | `TEST_rail.stl` | 1 | 38 min | 16 g |
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |

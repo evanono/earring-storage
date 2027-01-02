@@ -102,7 +102,9 @@ SLOT_W, SLOT_DEEP, SLOT_N = 2.6, 4.0, 72        # notches for hooks and stud pos
 ARM_SLOTS = (33, 40, 47, 54, 61, 68, 75)        # notches along each arm, this far from the centre
 
 # ---- Hook wheel: the top layer, for hoops, rings and bracelets ----
-HOOK_N, HOOK_W = 24, 4.0        # how many hooks, and how wide each is
+HOOK_N, HOOK_W = 24, 3.0        # how many hooks, and how wide each is
+HOOK_REACH = 10.5               # room on each hook, from the rim to the upturned tip; the tip ends 7 mm further out
+HOOK_REACHES = (2.8, 4.8, 7.5, 10.5)            # what the second test piece compares: they stick out 9.5, 11.5, 14 and 17 mm in all
 HOOK_RIM_R = 82.0               # outside of the rim that carries them; the hooks reach out to the housing's edge
 HOOK_BASE, HOOK_TIP = 5.0, 13.5 # height of the part things hang on, and of the upturned tip
 
@@ -444,12 +446,13 @@ def make_wheel():
         w += Rot(0, 0, 360 / WHEEL_ARMS * i) * arm
     return w
 
-def make_hook(w=HOOK_W):
+def make_hook(w=HOOK_W, reach=HOOK_REACH):
     """One hook along +X, with rounded edges, so it can't scratch."""
     b, t, r = HOOK_BASE, HOOK_TIP, HOOK_RIM_R
-    pts = [(r - 2, 0), (r + 12.5, 0), (r + 17.5, t - 1.5), (r + 14.5, t), (r + 10.5, b), (r - 2, b)]
+    q = r + reach
+    pts = [(r - 2, 0), (q + 2, 0), (q + 7, t - 1.5), (q + 4, t), (q, b), (r - 2, b)]
     f = make_face(Polyline(*pts, close=True))
-    f = fillet([v for v in f.vertices() if v.X > r + 9 and v.Y > 1], 1.2)
+    f = fillet([v for v in f.vertices() if v.X > q - 1.5 and v.Y > 1], 1.2)
     h = extrude(Plane.XZ * f, w / 2, both=True)
     return fillet([e for e in h.edges() if abs(abs(e.center().Y) - w / 2) < .01 and e.center().X > r - 1 and e.center().Z > .1], .8)
 
@@ -473,6 +476,17 @@ def make_hook_test():
     t = (cyl(o, 0, WHEEL_H) - cyl(o - WHEEL_RIM, -1, 99)) & slab([(0, 0), (200, -200 * tan(radians(a * 1.4))), (200, 200 * tan(radians(a * 1.4)))], 0, WHEEL_H)
     for i, w in enumerate((3.0, 4.0, 5.0)):
         t += Rot(0, 0, a * (i - 1)) * make_hook(w)
+    return t
+
+def make_reach_test():
+    """A piece of the rim with a hook for each reach, and as many dots on the rim as its place in the row."""
+    o, a, n = HOOK_RIM_R, 360 / HOOK_N, len(HOOK_REACHES)
+    k = tan(radians(a * (n - 1) / 2 + 6))
+    t = (cyl(o, 0, WHEEL_H) - cyl(o - WHEEL_RIM, -1, 99)) & slab([(0, 0), (200, -200 * k), (200, 200 * k)], 0, WHEEL_H)
+    for i, g in enumerate(HOOK_REACHES):
+        t += Rot(0, 0, a * (i - (n - 1) / 2)) * make_hook(HOOK_W, g)
+        for j in range(i + 1):
+            t -= Rot(0, 0, a * (i - (n - 1) / 2) + 2.2 * (j - i / 2)) * Pos(o - WHEEL_RIM / 2, 0, 0) * cyl(.9, WHEEL_H - .8, 99)
     return t
 
 def make_slot_test():
@@ -521,7 +535,7 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2_70mm": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2_70mm": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_hook_reach": make_reach_test(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)
