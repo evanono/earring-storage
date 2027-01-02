@@ -1,8 +1,15 @@
 # Rotating jewellery stand
 
-A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 is done in CAD:** a foot, and a turning housing with four quarter-circle drawers, each with four compartments.
+A sturdier remix of a MakerWorld earring stand, built layer by layer. All the layers are designed, and most parts are printed.
 
-![Preview](preview.png)
+![The whole organiser](preview_organiser.png)
+
+From the shelf up, 32.2 cm in all (grip pads not included):
+
+- **Foot:** with wells for coins, so it doesn't tip easily.
+- **Drawers:** three quarters have a fixed necklace tray (baby blue) over a ring drawer that slides out (pink), and one has a tall drawer (latte brown). They turn under a clear cover that stays still, and its front quarter lifts out.
+- **Two earring layers:** wheels with notches round the rim and along the arms. The upper layer is 7 cm tall, for short and medium earrings.
+- **Top layer:** a wheel with long and short hooks in turn. Big hoops hang in front, and smaller hoops, rings and bracelets behind.
 
 ## Status (2 January 2027)
 
@@ -13,11 +20,15 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 - **Tested with a real print:** one double quarter (below), without its cover. It works. The engraved symbols on the fronts printed poorly, so they are gone.
 - **Printed:** the foot. It is in place.
 - **Tested with a real print:** the first earring layer, with 10 cm from the notches to the covers. It works well.
-- **Printed:** the second earring layer and the pink ring drawers.
+- **Printed:** the second earring layer, the pink ring drawers and the blue necklace trays.
 - **Decided:** the necklace trays stay fixed, the ring drawers slide out, and one still cover goes over everything (below). The cover and the taller tall drawer are designed but not printed yet.
 - **Next:** the other quarters, and the cover in transparent filament. The list under [Still to print](#still-to-print) has every part, with times.
 
 ## Layer 1
+
+![Foot, housing and four tall drawers](preview.png)
+
+This is the first version, with four tall drawers and a lid. The planned layout below replaces those, on the same foot and housing.
 
 - **Size:** 210 mm across the foot, 200 mm across the housing, 44 mm high to the lid's rim, 71 mm with the cap.
 - **Drawers:** 27 mm deep inside, with the same four compartments and handle as the ring drawer below. They click shut, stop after 52 mm and come right out with a firm pull.
@@ -26,7 +37,7 @@ A sturdier remix of a MakerWorld earring stand, built layer by layer. **Layer 1 
 
 ## Planned layout
 
-![Whole organiser](preview_whole.png)
+![The drawer layer](preview_whole.png)
 
 Three quarters with a fixed necklace tray (baby blue) over a ring drawer that slides out (pink), and one quarter with a tall drawer for rings that need more height. **For each double quarter:** `double_frame.stl`, `double_low.stl` and `double_tray.stl`, one each. The tall drawer is `tall_drawer.stl`, with the same four compartments as the ring drawers.
 
@@ -102,13 +113,14 @@ Put the coins in the foot before you add this layer; see [Weight in the foot](#w
 
 ![Top layer](preview_layer3.png)
 
-A wheel with 24 upturned hooks, for hoops, rings and bracelets. `column_3.stl` screws onto the second column, and `hook_wheel.stl` turns on top of it. Not printed yet.
+A wheel with 24 upturned hooks, short and long in turn, for two rows of hoops, rings and bracelets. `column_3.stl` screws onto the second column, and `hook_wheel.stl` turns on top of it. Not printed yet.
 
-- **Room:** hoops of 5 cm end 2 cm above the second wheel, and stiff bracelets up to 7 cm across just clear it. Hang a long chain bracelet over two hooks. The hooks are 24 mm apart, so give large hoops every second one.
+- **Room:** hoops of 5 cm end 2 cm above the second wheel, and stiff bracelets up to 7 cm across just clear it. Hang a long chain bracelet over two hooks.
 - **Height:** the whole stand is then 32.2 cm tall. `COLUMN_3_H` changes it.
 - **Hook width:** 3 mm (`HOOK_W`), chosen by trying real earrings on `TEST_hooks.stl`, which has hooks 3, 4 and 5 mm wide. Narrow loops fit over it.
-- **Hook length:** they stick out 17 mm, with 10.5 mm of room between the rim and the tip (`HOOK_REACH`), so each can hold about three rings. The tips stay inside the edge of the foot. `TEST_hook_reach.stl` has shorter ones to compare; it isn't needed for this design.
-- **Being tested, two rows:** short hooks (12 mm) and long ones (17 mm) in turn, so big hoops hang in front of smaller ones. `TEST_hook_rows.stl` has the piece for 24 hooks (one dot) and the one for 30 (two dots). With 24, hoops up to about 4.9 cm fit next to each other on the long hooks, and up to 4.5 cm on the short ones. With 30, that drops to about 3.8 and 3.5 cm.
+- **Hook length:** the long hooks stick out 17 mm and the short ones 12 mm, with 10.5 and 5.3 mm of room between the rim and the tip (`HOOK_ROWS`). Big hoops hang on the long ones, in front of smaller things on the short ones. The tips stay inside the edge of the foot.
+- **Dip:** the long hooks have a hollow before the tip, 1 mm deep and 6 mm long (`HOOK_DIP`, `HOOK_DIP_L`). It keeps a pair of hoops from sliding back into the row behind. Pairs up to about 2.5 mm thick each clear that row; at 3 mm they can just touch it. `TEST_hook_dip.stl` has one hook of each kind to try.
+- **Spacing:** the hooks are 24 mm apart, chosen on `TEST_hook_rows.stl` over 19 mm. By calculation, hoops up to about 4.9 cm fit next to each other on the long hooks, and up to 4.5 cm on the short ones. Pairs of bigger hoops overlap, so put a smaller pair between them.
 - **Balance:** by calculation, 200 g of jewellery all on one side makes the stand only about 5% easier to tip. Spreading it round is still better.
 
 ## Grip pads
@@ -127,16 +139,15 @@ Updated 2 January 2027. Times are estimates for these settings, including the pr
 
 | | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|---|
-| 1 | `print/TEST_hook_rows.stl` | Test of short and long hooks in turn, at two spacings | 1 | 30 min | 5 g | Any colour. Two pieces in one file. It decides the hook wheel |
-| 2 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
-| 3 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
-| 4 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
-| 5 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
-| 6 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 29 g | White. **On hold, don't print yet:** it has 17 mm hooks only, and may change after number 1 |
+| 1 | `print/TEST_hook_dip.stl` | Test of the dip on the long hooks | 1 | 20 min | 1 g | Any colour. Try it with your thickest pair of hoops before number 5 |
+| 2 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
+| 3 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
+| 4 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
+| 5 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 28 g | White. Changed on 2 January 2027: long and short hooks in turn, with the dip |
 
-Together that is about 8 h 10 min and 170 g.
+Together that is about 5 h 45 min and 110 g.
 
-**Waiting for transparent filament,** to print after the blue trays:
+**Waiting for transparent filament:**
 
 | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|
@@ -160,13 +171,14 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl` | 1, with a brim | about 25 min | about 5 g |
 | `double_low.stl` | 3 | about 55 min | about 24 g |
-| `double_tray.stl` | 1 | about 1 h 10 min | about 29 g |
+| `double_tray.stl` | 3 | about 1 h 10 min | about 29 g |
 | `column_1_100mm.stl` | 1, with 5 walls and a 5 mm brim | about 2 h 20 min | about 34 g |
 | `column_2_70mm.stl` | 1, with 5 walls and a 5 mm brim | about 1 h 45 min | about 26 g |
 | `wheel_1.stl` | 2, one for each earring layer | about 1 h 30 min | about 26 g |
 | `TEST_notches.stl` | 1 | 18 min | about 3 g |
 | `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g |
 | `TEST_hooks.stl` | 1 | about 20 min | about 2 g |
+| `TEST_hook_rows.stl` | 1 | about 30 min | about 5 g |
 | `TEST_rail.stl` | 1 | 38 min | 16 g |
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |

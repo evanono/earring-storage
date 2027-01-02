@@ -103,9 +103,9 @@ ARM_SLOTS = (33, 40, 47, 54, 61, 68, 75)        # notches along each arm, this f
 
 # ---- Hook wheel: the top layer, for hoops, rings and bracelets ----
 HOOK_N, HOOK_W = 24, 3.0        # how many hooks, and how wide each is
-HOOK_REACH = 10.5               # room on each hook, from the rim to the upturned tip; the tip ends 7 mm further out
-HOOK_REACHES = (2.8, 4.8, 7.5, 10.5)            # what the second test piece compares; the longest was chosen: they stick out 9.5, 11.5, 14 and 17 mm in all
-HOOK_ROWS = (5.3, 10.5)          # the third test piece: short and long hooks in turn, 12 and 17 mm in all, for two rows of jewellery
+HOOK_REACHES = (2.8, 4.8, 7.5, 10.5)            # what the second test piece compares: they stick out 9.5, 11.5, 14 and 17 mm in all
+HOOK_ROWS = (5.3, 10.5)          # room on the wheel's hooks, from the rim to the upturned tip: short and long in turn, for two rows of jewellery. They stick out 12 and 17 mm in all
+HOOK_DIP, HOOK_DIP_L = 1.0, 6.0          # hollow before the tip of the long hooks: depth and length, for a pair of hoops, so they don't slide back to the rim
 HOOK_RIM_R = 82.0               # outside of the rim that carries them; the hooks reach out to the housing's edge
 HOOK_BASE, HOOK_TIP = 5.0, 13.5 # height of the part things hang on, and of the upturned tip
 
@@ -447,13 +447,17 @@ def make_wheel():
         w += Rot(0, 0, 360 / WHEEL_ARMS * i) * arm
     return w
 
-def make_hook(w=HOOK_W, reach=HOOK_REACH):
-    """One hook along +X, with rounded edges, so it can't scratch."""
+def make_hook(w=HOOK_W, reach=HOOK_ROWS[1], dip=0):
+    """One hook along +X, with rounded edges, so it can't scratch. dip: depth of the hollow before the tip."""
     b, t, r = HOOK_BASE, HOOK_TIP, HOOK_RIM_R
     q = r + reach
-    pts = [(r - 2, 0), (q + 2, 0), (q + 7, t - 1.5), (q + 4, t), (q, b), (r - 2, b)]
-    f = make_face(Polyline(*pts, close=True))
+    foot = [(q, b), (r - 2, b)]
+    if dip:
+        foot = [(q - dip * 4 / (t - b), b - dip), (q - HOOK_DIP_L, b - dip), (q - HOOK_DIP_L - dip, b), (r - 2, b)]
+    f = make_face(Polyline((r - 2, 0), (q + 2, 0), (q + 7, t - 1.5), (q + 4, t), *foot, close=True))
     f = fillet([v for v in f.vertices() if v.X > q - 1.5 and v.Y > 1], 1.2)
+    if dip:
+        f = fillet([v for v in f.vertices() if q - HOOK_DIP_L - dip - .1 < v.X < q - HOOK_DIP_L + .1 and v.Y > 1], 1.0)
     h = extrude(Plane.XZ * f, w / 2, both=True)
     return fillet([e for e in h.edges() if abs(abs(e.center().Y) - w / 2) < .01 and e.center().X > r - 1 and e.center().Z > .1], .8)
 
@@ -468,7 +472,7 @@ def make_hook_wheel():
             a -= box(x - SLOT_W / 2, x + SLOT_W / 2, -9, 9, h - SLOT_DEEP, h + 1)
         w += Rot(0, 0, 360 / WHEEL_ARMS * i) * a
     for i in range(HOOK_N):
-        w += Rot(0, 0, 360 / HOOK_N * (i + .5)) * make_hook()
+        w += Rot(0, 0, 360 / HOOK_N * (i + .5)) * make_hook(HOOK_W, HOOK_ROWS[i % 2], HOOK_DIP * (i % 2))
     return w
 
 def make_hook_test():
@@ -479,13 +483,14 @@ def make_hook_test():
         t += Rot(0, 0, a * (i - 1)) * make_hook(w)
     return t
 
-def rim_piece(reaches, n, dots):
-    """A piece of a rim with n hooks: one hook for each reach, and round dots on the rim at these angles."""
+def rim_piece(reaches, n, dots=(), dip=0):
+    """A piece of a rim with n hooks: one hook for each reach, and round dots on the rim at these angles.
+    dip: for the long hooks."""
     o, a, e = HOOK_RIM_R, 360 / n, (len(reaches) - 1) / 2
     k = tan(radians(a * e + 6))
     t = (cyl(o, 0, WHEEL_H) - cyl(o - WHEEL_RIM, -1, 99)) & slab([(0, 0), (200, -200 * k), (200, 200 * k)], 0, WHEEL_H)
     for i, g in enumerate(reaches):
-        t += Rot(0, 0, a * (i - e)) * make_hook(HOOK_W, g)
+        t += Rot(0, 0, a * (i - e)) * make_hook(HOOK_W, g, dip * (g == HOOK_ROWS[1]))
     for d in dots:
         t -= Rot(0, 0, d) * Pos(o - WHEEL_RIM / 2, 0, 0) * cyl(.9, WHEEL_H - .8, 99)
     return t
@@ -546,7 +551,7 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2_70mm": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_hook_reach": make_reach_test(), "TEST_hook_rows": make_rows_test(), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2_70mm": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_hook_reach": make_reach_test(), "TEST_hook_rows": make_rows_test(), "TEST_hook_dip": rim_piece(HOOK_ROWS, HOOK_N, dip=HOOK_DIP), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)
