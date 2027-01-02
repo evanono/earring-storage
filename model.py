@@ -90,7 +90,7 @@ STILL_PLAY = 0.15       # between the lift-out quarter and the slopes it rests o
 TAB_W, TAB_L = 26.0, 5.0        # lip at the front to lift the quarter by
 STILL_NOSE = 0.8         # slope under the edges of the opening, so something sticking up is pushed down as the drawers turn
 STILL_STOP, STILL_STOP_H = 4.0, 2.0        # length and height of the ends of the three-quarter piece's front edge: they keep the lift-out quarter from sliding forward
-TALL_H = 30.8           # height of the tall drawer: it has to stay close under the still cover, or it can jump its rail
+TALL_H = 30.8           # height of the tall drawer, and of the top of the fixed trays: it has to stay close under the still cover, or it can jump its rail
 
 # ---- Earring layer: a column on the post, and a wheel that turns on top of it ----
 COLUMN_H = 97.5         # from the end of the post to the ledge the wheel rests on: 10 cm from the bottom of the notches to the covers
@@ -315,8 +315,9 @@ def make_double():
 
 
 def make_tray():
-    """Fixed upper tray, on the same frame as the shelf. z = 0 under it."""
-    a, h = DIV / 2 + FRAME_GAP, LID_Z - FLOOR - SHELF_Z - .2
+    """Fixed upper tray, on the same frame as the shelf. z = 0 under it. Its walls end level with the tall drawer, close
+    under the still cover, so it can't lift far enough to let the lower drawer jump its rail."""
+    a, h = DIV / 2 + FRAME_GAP, TALL_H - SHELF_Z
     t = quarter(a, BACK_X, FRONT_R, 0, h, 2.5)
     c = quarter(a + TRAY_WALL, BACK_X + TRAY_WALL, FRONT_R - D_FRONT, TRAY_FLOOR, h + 5, 4.0) - box(0, 200, -SPLIT_T / 2, SPLIT_T / 2, 0, 99)
     if GRID_T:
@@ -324,7 +325,6 @@ def make_tray():
     t -= fillet(c.edges().group_by(Axis.Z)[0], SCOOP)
     for p, q in TONGUES:
         t -= sides(a + .2, FRAME_T - .4, p - .3, q + .3, -1, 1.3)
-        t += sides(a + .4, TRAY_WALL - .8, p, q, h - .1, h + 1.6)
     return t
 
 def make_tall_drawer(click=TALL_CLICK_W):

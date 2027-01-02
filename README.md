@@ -46,7 +46,7 @@ Three quarters with a fixed necklace tray (baby blue) over a ring drawer that sl
 The cover stays still and the drawers turn underneath it. Three quarters are one piece, `still_cover.stl`. The front quarter, `still_front.stl`, lifts out, and you turn the housing to bring the drawer you want to the opening.
 
 - **How it is held:** a ring at its centre sits between the end of the post and the column, or the cap. Screw that down firmly. The housing isn't clamped. Everything above sits 2 mm higher.
-- **Gaps:** 0.7 mm over the housing's walls and 2.1 mm over the walls of the necklace trays. Anything taller than about 14 mm in a tray catches on the cover, so look before you turn.
+- **Gaps:** 0.7 mm over the housing's walls, the necklace trays and the tall drawer, whose tops are all level. Trays printed before 2 January 2027 have lower walls (2.1 mm gap) with four small raised studs (0.5 mm gap). They fit too. If a stud rubs, sand off about half a millimetre and leave the rest: the studs stop an untaped tray from lifting and letting the lower drawer jump its rail. Anything taller than about 14 mm in a tray catches on the cover, so look before you turn.
 - **Bending:** by calculation it sags about 0.3 mm with the front quarter and 150 g of jewellery on it.
 - **Front quarter:** it rests on the sloped edges of the opening, and small stops keep it from sliding forward. Raise it about 2.5 mm and pull it towards you.
 - **After printing:** pull out the small loose ring under the centre of `still_cover.stl`. It is a support.
@@ -78,7 +78,7 @@ To fit it, put a strip of thin double-sided tape on the outside of the frame's t
 
 The same frame and lower drawer can carry a fixed necklace tray instead of the shelf and upper drawer. Printed and works. It goes under the still cover above.
 
-- **Tray:** 12.4 mm deep inside, with the same eight cells and a flat floor with rounded edges.
+- **Tray:** 13.8 mm deep inside (12.4 mm in those printed before 2 January 2027), with the same eight cells and a flat floor with rounded edges.
 - **Files:** `double_frame.stl`, `double_low.stl` and `double_tray.stl`, one each. Tape the tray's sides to the housing, because it holds the lower drawer down when that is open.
 
 ## Weight in the foot
@@ -171,7 +171,7 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `cap.stl` | 1 | 42 min | 7 g |
 | `double_frame.stl` | 1, with a brim | about 25 min | about 5 g |
 | `double_low.stl` | 3 | about 55 min | about 24 g |
-| `double_tray.stl` | 3 | about 1 h 10 min | about 29 g |
+| `double_tray.stl` | 3, the earlier version with raised studs; no need to reprint | about 1 h 10 min | about 29 g |
 | `column_1_100mm.stl` | 1, with 5 walls and a 5 mm brim | about 2 h 20 min | about 34 g |
 | `column_2_70mm.stl` | 1, with 5 walls and a 5 mm brim | about 1 h 45 min | about 26 g |
 | `wheel_1.stl` | 2, one for each earring layer | about 1 h 30 min | about 26 g |
