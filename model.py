@@ -104,7 +104,7 @@ ARM_SLOTS = (33, 40, 47, 54, 61, 68, 75)        # notches along each arm, this f
 # ---- Hook wheel: the top layer, for hoops, rings and bracelets ----
 HOOK_N, HOOK_W = 24, 3.0        # how many hooks, and how wide each is
 HOOK_REACH = 10.5               # room on each hook, from the rim to the upturned tip; the tip ends 7 mm further out
-HOOK_REACHES = (2.8, 4.8, 7.5, 10.5)            # what the second test piece compares: they stick out 9.5, 11.5, 14 and 17 mm in all
+HOOK_REACHES = (2.8, 4.8, 7.5, 10.5)            # what the second test piece compares; the longest was chosen: they stick out 9.5, 11.5, 14 and 17 mm in all
 HOOK_RIM_R = 82.0               # outside of the rim that carries them; the hooks reach out to the housing's edge
 HOOK_BASE, HOOK_TIP = 5.0, 13.5 # height of the part things hang on, and of the upturned tip
 
