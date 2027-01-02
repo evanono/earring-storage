@@ -108,6 +108,7 @@ A wheel with 24 upturned hooks, for hoops, rings and bracelets. `column_3.stl` s
 - **Height:** the whole stand is then 32.2 cm tall. `COLUMN_3_H` changes it.
 - **Hook width:** 3 mm (`HOOK_W`), chosen by trying real earrings on `TEST_hooks.stl`, which has hooks 3, 4 and 5 mm wide. Narrow loops fit over it.
 - **Hook length:** they stick out 17 mm, with 10.5 mm of room between the rim and the tip (`HOOK_REACH`), so each can hold about three rings. The tips stay inside the edge of the foot. `TEST_hook_reach.stl` has shorter ones to compare; it isn't needed for this design.
+- **Being tested, two rows:** short hooks (12 mm) and long ones (17 mm) in turn, so big hoops hang in front of smaller ones. `TEST_hook_rows.stl` has the piece for 24 hooks (one dot) and the one for 30 (two dots). With 24, hoops up to about 4.9 cm fit next to each other on the long hooks, and up to 4.5 cm on the short ones. With 30, that drops to about 3.8 and 3.5 cm.
 - **Balance:** by calculation, 200 g of jewellery all on one side makes the stand only about 5% easier to tip. Spreading it round is still better.
 
 ## Grip pads
@@ -126,13 +127,14 @@ Updated 2 January 2027. Times are estimates for these settings, including the pr
 
 | | File | What it is | Copies | Time | Filament | Settings and notes |
 |---|---|---|---|---|---|---|
-| 1 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
-| 2 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
-| 3 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
-| 4 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
-| 5 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 29 g | White. Final: hooks 3 mm wide that stick out 17 mm |
+| 1 | `print/TEST_hook_rows.stl` | Test of short and long hooks in turn, at two spacings | 1 | 30 min | 5 g | Any colour. Two pieces in one file. It decides the hook wheel |
+| 2 | `print/plates/blue_2_necklace_trays.3mf` | Two necklace trays | 1 plate | 2 h 15 min | 57 g | Baby blue |
+| 3 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
+| 4 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Handle in the middle, like the pink drawers |
+| 5 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
+| 6 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 29 g | White. **On hold, don't print yet:** it has 17 mm hooks only, and may change after number 1 |
 
-Together that is about 7 h 40 min and 165 g.
+Together that is about 8 h 10 min and 170 g.
 
 **Waiting for transparent filament,** to print after the blue trays:
 
