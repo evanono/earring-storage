@@ -60,6 +60,8 @@ BUMP_W = 5.5
 GROOVE_W = 5.8          # where the bumps run
 MOUTH_W, MOUTH_L = 4.95, 4.5    # narrow back end: the bumps stop here
 CLICK_W = 5.2           # narrow spot the bumps pass just before the drawer is shut
+TALL_CLICK_W = 5.05     # the same on the tall drawer, which has no tray to hold it down: firmer. At least 4.95, or it rubs on the rail
+TALL_CLICKS = (5.05, 4.95)      # what its test pieces compare
 
 # ---- Double drawer: two shallow drawers in one quarter, on a frame and a shelf that drop into the housing ----
 LOW_IN, HIGH_IN = 13.2, 10.0    # inside heights; together they can't be more than 23.2
@@ -228,9 +230,9 @@ def make_plain_drawer():
     hole = quarter(side + D_WALL, BACK_X + D_WALL, FRONT_R - D_FRONT, D_FLOOR, DRAWER_H + 5, 4.0)
     return quarter(side, BACK_X, FRONT_R, 0, DRAWER_H, 2.5) - hole - make_groove()
 
-def make_groove(x=BACK_X):
-    """What the rail runs in, for a drawer whose back is at x."""
-    m, g, c, t = MOUTH_W, GROOVE_W, CLICK_W, TIP_X - 2.9
+def make_groove(x=BACK_X, c=CLICK_W):
+    """What the rail runs in, for a drawer whose back is at x. c: half width of the narrow spot that clicks."""
+    m, g, t = MOUTH_W, GROOVE_W, TIP_X - 2.9
     groove = [(x - 1, m + .8), (x + .8, m), (x + MOUTH_L - 1, m), (x + MOUTH_L - 1 + (g - m) / 1.73, g),
               (t - 5.0, g), (t - 3.2, c), (t - 2.6, c), (t - 1.2, g), (t + 5, g)]
     return slab(mirrored(groove), -1, GROOVE_H)
@@ -283,7 +285,7 @@ def grid(arcs, angle, z0, z1):
         g += [Rot(0, 0, a) * box(arcs[-1], 120, -t, t, z0, z1) for a in (-angle, angle)]
     return sum(g[1:], g[0])
 
-def make_slim(inside, back, fin_y, arcs=(), angle=0, side=DIV / 2 + FRAME_GAP + FRAME_T + SIDE_GAP, fin_h=None):
+def make_slim(inside, back, fin_y, arcs=(), angle=0, side=DIV / 2 + FRAME_GAP + FRAME_T + SIDE_GAP, fin_h=None, click=CLICK_W):
     """A drawer with a floor that is thick only over the rail, where the splitter stands."""
     h = THIN + inside
     d = quarter(side, back, FRONT_R, 0, h, 2.5)
@@ -299,7 +301,7 @@ def make_slim(inside, back, fin_y, arcs=(), angle=0, side=DIV / 2 + FRAME_GAP + 
     fin = box(x - D_FRONT + .4, x + FIN_L, fin_y - FIN_T / 2, fin_y + FIN_T / 2, 0, fin_h or h)
     fin = fillet(fin.edges().filter_by(Axis.Z).group_by(Axis.X)[-1], 1.5)
     d += fin
-    return d - make_groove(back)
+    return d - make_groove(back, click)
 
 def make_drawer():
     """The tall drawer, shut, z = 0 under it: the lower double drawer's compartments and handle at the full height."""
@@ -325,9 +327,19 @@ def make_tray():
         t += sides(a + .4, TRAY_WALL - .8, p, q, h - .1, h + 1.6)
     return t
 
-def make_tall_drawer():
+def make_tall_drawer(click=TALL_CLICK_W):
     """The tall drawer for the still cover, shut, z = 0 under it."""
-    return make_slim(TALL_H - THIN, BACK_X, FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H)
+    return make_slim(TALL_H - THIN, BACK_X, FIN_Y, RING_R, side=DIV / 2 + SIDE_GAP, fin_h=LOW_H, click=click)
+
+def make_click_test():
+    """Strips from the middle of the tall drawer, with its handle, to slide on the housing's own rail. One dot: TALL_CLICKS[0], two dots: the other."""
+    out = []
+    for i, c in enumerate(TALL_CLICKS):
+        t = make_tall_drawer(c) & (box(0, R, -11, 11, -1, 6) + box(FRONT_R - D_FRONT - 1, 130, -11, 11, -1, LOW_H))
+        for k in range(i + 1):
+            t -= Pos(84 - 5 * k, 8.3, 0) * cyl(1.3, -1, 99)
+        out.append(Pos(0, 30 * i, 0) * t)
+    return Compound(children=out)
 
 def still_body():
     """The whole round cover, z = 0 at the plate's underside. The ring at the centre is higher, to clear the housing's hub."""
@@ -551,7 +563,7 @@ if __name__ == "__main__":
         parts["drawer"] = make_drawer()
         parts |= {f"drawer_{c}": engrave(parts["drawer"], c) for c in LABELS}
     if not only or not all(k.startswith("drawer") for k in only):
-        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2_70mm": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_hook_reach": make_reach_test(), "TEST_hook_rows": make_rows_test(), "TEST_hook_dip": rim_piece(HOOK_ROWS, HOOK_N, dip=HOOK_DIP), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
+        parts |= {"foot": make_foot(), "housing": make_housing(), "lid": make_lid(), "cap": make_cap(), **make_tests(), **make_double(), **make_fixed(), "tall_drawer": make_tall_drawer(), "still_cover": make_still_cover(True), "still_front": make_still_front(), "column_1_100mm": make_column(), "column_2_70mm": make_column(COLUMN_2_H), "column_3": make_column(COLUMN_3_H), "hook_wheel": make_hook_wheel(), "TEST_hooks": make_hook_test(), "TEST_hook_reach": make_reach_test(), "TEST_hook_rows": make_rows_test(), "TEST_click": make_click_test(), "TEST_hook_dip": rim_piece(HOOK_ROWS, HOOK_N, dip=HOOK_DIP), "TEST_column_100mm": Compound(children=[Pos(48 * i, 0, 0) * drop(v) for i, v in enumerate(make_test_column().values())]), "wheel_1": make_wheel()}
     for k, v in parts.items():
         if only and k not in only: continue
         v = drop(v)
