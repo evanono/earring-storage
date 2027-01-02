@@ -50,7 +50,7 @@ The cover stays still and the drawers turn underneath it. Three quarters are one
 - **Bending:** by calculation it sags about 0.3 mm with the front quarter and 150 g of jewellery on it.
 - **Front quarter:** it rests on the sloped edges of the opening, and small stops keep it from sliding forward. Raise it about 2.5 mm and pull it towards you.
 - **After printing:** pull out the small loose ring under the centre of `still_cover.stl`. It is a support.
-- **Tall drawer:** it is 2 mm taller than `drawer.stl`, so it can't jump its rail under this cover. Open it with the cover over it: without the cover it tips once it is open about 35 mm. It has no tray on top, so its click is firmer than the ring drawers' (`TALL_CLICK_W`). By calculation it takes about 1.5 times the pull to open. `TEST_click.stl` has two firmer ones to compare, 1.8 times (one dot, 5.05) and 2.5 times (two dots, 4.95); it isn't needed for this design.
+- **Tall drawer:** it is 2 mm taller than `drawer.stl`, so it can't jump its rail under this cover. Open it with the cover over it: without the cover it tips once it is open about 35 mm. It has no tray on top, so its click is firmer than the ring drawers' (`TALL_CLICK_W`). By calculation it takes about 3 times the pull to open, about 490 g. `TEST_click.stl` compares two softer ones (5.05 and 4.95); printed, they felt the same, so small changes here get lost in printing.
 
 ## Double drawer
 
@@ -141,7 +141,7 @@ Updated 2 January 2027. Times are estimates for these settings, including the pr
 |---|---|---|---|---|---|---|
 | 1 | `print/TEST_hook_dip.stl` | Test of the dip on the long hooks | 1 | 20 min | 1 g | Any colour. Try it with your thickest pair of hoops before number 5 |
 | 2 | `print/plates/white_2_frames_USE_BRIM.3mf` | Two drawer frames | 1 plate | 35 min | 11 g | White, **5 mm brim**. Each blue tray sits on one of these |
-| 3 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Changed on 2 January 2027: firmer click, and the handle in the middle |
+| 3 | `print/tall_drawer.stl` | The tall drawer | 1 | 1 h 25 min | 42 g | Latte brown. Changed on 2 January 2027: much firmer click, and the handle in the middle |
 | 4 | `print/column_3.stl` | Column for the top layer | 1 | 1 h 50 min | 27 g | White, **5 walls and a 5 mm brim** |
 | 5 | `print/hook_wheel.stl` | Hook wheel for the top layer | 1 | 1 h 35 min | 28 g | White. Changed on 2 January 2027: long and short hooks in turn, with the dip |
 
@@ -179,6 +179,7 @@ Bambu Studio may say that a file is not from Bambu Lab and load only the shapes.
 | `TEST_column_100mm.stl` | 1 | about 1 h 35 min | about 27 g |
 | `TEST_hooks.stl` | 1 | about 20 min | about 2 g |
 | `TEST_hook_rows.stl` | 1 | about 30 min | about 5 g |
+| `TEST_click.stl` | 1 | about 40 min | about 11 g |
 | `TEST_rail.stl` | 1 | 38 min | 16 g |
 | `TEST_slider.stl` | 1 | 21 min | 7 g |
 | `TEST_post.stl` | 1 | 39 min | 4 g |
