@@ -60,7 +60,7 @@ BUMP_W = 5.5
 GROOVE_W = 5.8          # where the bumps run
 MOUTH_W, MOUTH_L = 4.95, 4.5    # narrow back end: the bumps stop here
 CLICK_W = 5.2           # narrow spot the bumps pass just before the drawer is shut
-TALL_CLICK_W = 4.85     # the same on the tall drawer, which has no tray to hold it down: much firmer. It only ever meets the springy end of the rail, so it can be narrower than MOUTH_W; keep it above RAIL_W
+TALL_CLICK_W = 4.95     # the same on the tall drawer, which has no tray to hold it down: firmer, as on the two-dot test strip. Keep it above RAIL_W
 TALL_CLICKS = (5.05, 4.95)      # what its test pieces compare
 
 # ---- Double drawer: two shallow drawers in one quarter, on a frame and a shelf that drop into the housing ----
